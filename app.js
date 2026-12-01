@@ -24,7 +24,7 @@ const EFFECTS={
  glow:{label:'Neon Pop',css:'saturate(1.8) contrast(1.18) brightness(1.05)',ff:k=>'eq=saturation='+(1+.9*k).toFixed(2)+':contrast='+(1+.18*k).toFixed(2)+':brightness='+(0.025*k).toFixed(2)},
  mono:{label:'Matte Mono',css:'grayscale(1) contrast(1.12) brightness(1.08)',ff:k=>'hue=s=0,eq=contrast='+(1+.18*k).toFixed(2)+':brightness='+(0.04*k).toFixed(2)}
 };
-function applyClipEffect(c){const effect=EFFECTS[c.effect||'none'];if(video.src===assets[c.asset]?.url)video.style.filter=effect.css; }
+function applyClipEffect(c){const effect=EFFECTS[c.effect||'none'],filter=FILTER_PRESETS[c.filter||'natural'];if(video.src===assets[c.asset]?.url)video.style.filter=[effect?.css||'none',filter?.css||'none'].filter(x=>x!=='none').join(' ')||'none';}
 function showInspector(){const c=clips[selectedClip];if(!c){$('inspectorContent').innerHTML='<div class="inspector-empty">Select a video clip to edit its trim, effects, speed and volume.</div>';return;}const a=assets[c.asset];c.effect=c.effect||'none';c.intensity=c.intensity??75;$('inspectorContent').innerHTML='<div class="control-group"><label>Selected clip</label><b>'+esc(a.name)+'</b></div><div class="control-group"><label>Clip in · <span id="inVal">'+fmt(c.start)+'</span></label><input id="trimStart" type="range" min="0" max="'+a.duration+'" step=".05" value="'+c.start+'"></div><div class="control-group"><label>Clip out · <span id="outVal">'+fmt(c.end)+'</span></label><input id="trimEnd" type="range" min="0" max="'+a.duration+'" step=".05" value="'+c.end+'"></div><div class="control-group"><label>Playback speed</label><select id="speed"><option value=".25">0.25×</option><option value=".5">0.5×</option><option value="1" selected>1× Normal</option><option value="1.5">1.5×</option><option value="2">2×</option></select></div><div class="control-group"><label>Volume</label><input id="volume" type="range" min="0" max="1" step=".05" value="1"></div><div class="control-group"><label>Overlay text</label><input id="overlayInput" type="text" placeholder="Add title or caption" value="'+esc(overlayText)+'"></div><div class="effect-panel"><div class="effect-heading"><b>Creative effects</b><span>PER CLIP</span></div><div class="effect-grid">'+Object.entries(EFFECTS).filter(([k])=>k!=='none').map(([k,v])=>'<button class="effect-chip '+(c.effect===k?'active':'')+'" data-effect="'+k+'">'+v.label+'</button>').join('')+'</div><div class="control-group"><label>Effect intensity · <span id="effectValue">'+c.intensity+'%</span></label><input id="effectIntensity" type="range" min="0" max="100" value="'+c.intensity+'"></div><button class="btn ghost" id="clearEffect">Remove effect</button></div><div class="control-group"><button class="btn ghost" id="resetTrim">Reset this clip trim</button></div>';
 $('trimStart').oninput=e=>{c.start=Math.min(+e.target.value,c.end-.05);$('inVal').textContent=fmt(c.start);if(video.src===a.url)video.currentTime=c.start;renderTimeline();};$('trimEnd').oninput=e=>{c.end=Math.max(+e.target.value,c.start+.05);$('outVal').textContent=fmt(c.end);renderTimeline();};$('speed').onchange=e=>video.playbackRate=+e.target.value;$('volume').oninput=e=>video.volume=+e.target.value;$('overlayInput').oninput=e=>{overlayText=e.target.value;$('textOverlay').textContent=overlayText;};document.querySelectorAll('[data-effect]').forEach(b=>b.onclick=()=>{c.effect=b.dataset.effect;document.querySelectorAll('[data-effect]').forEach(x=>x.classList.toggle('active',x===b));applyClipEffect(c);});$('effectIntensity').oninput=e=>{c.intensity=+e.target.value;$('effectValue').textContent=c.intensity+'%';applyClipEffect(c);};$('clearEffect').onclick=()=>{c.effect='none';c.intensity=75;video.style.filter='none';showInspector();};$('resetTrim').onclick=()=>{c.start=0;c.end=a.duration;setPreviewForClip(selectedClip);};applyClipEffect(c);}
 
@@ -43,6 +43,18 @@ const AUDIO_EFFECTS={
  chorus:{label:'Chorus',ff:'chorus=0.7:0.9:55:0.4:0.25:2'},
  robot:{label:'Robot / Metallic',ff:'aecho=0.8:0.88:35:0.4,highpass=f=180'},
  underwater:{label:'Underwater',ff:'lowpass=f=700,highpass=f=100'}
+};
+const FILTER_PRESETS={
+ natural:{label:'Natural',css:'none',ff:''},
+ clean:{label:'Clean',css:'contrast(1.05) saturate(1.05)',ff:'eq=contrast=1.05:saturation=1.05'},
+ warm:{label:'Warm',css:'sepia(.18) saturate(1.12)',ff:'colorbalance=rs=.04:gs=.01:bs=-.04'},
+ cool:{label:'Cool',css:'hue-rotate(12deg) saturate(1.08)',ff:'colorbalance=rs=-.04:gs=.01:bs=.05'},
+ vivid:{label:'Vivid',css:'saturate(1.45) contrast(1.12)',ff:'eq=saturation=1.45:contrast=1.12'},
+ soft:{label:'Soft',css:'brightness(1.06) contrast(.92)',ff:'eq=brightness=.06:contrast=.92'},
+ faded:{label:'Faded',css:'contrast(.86) brightness(1.08) saturate(.8)',ff:'eq=contrast=.86:brightness=.08:saturation=.8'},
+ golden:{label:'Golden Hour',css:'sepia(.3) saturate(1.25) brightness(1.04)',ff:'colorbalance=rs=.08:gs=.025:bs=-.08,eq=saturation=1.25:brightness=.04'},
+ ice:{label:'Icy Blue',css:'hue-rotate(175deg) saturate(.72) brightness(1.05)',ff:'colorbalance=rs=-.08:gs=.01:bs=.1,eq=saturation=.85'},
+ fadedmono:{label:'Soft B&W',css:'grayscale(1) contrast(.9)',ff:'hue=s=0,eq=contrast=.9'}
 };
 const TRANSITIONS=[
  ['fade','Fade'],['dissolve','Cross Dissolve'],['wipeleft','Wipe Left'],['wiperight','Wipe Right'],['wipeup','Wipe Up'],['wipedown','Wipe Down'],['slideleft','Slide Left'],['slideright','Slide Right'],['slideup','Slide Up'],['slidedown','Slide Down'],['smoothleft','Smooth Left'],['smoothright','Smooth Right'],['circleopen','Circle Open'],['circleclose','Circle Close'],['radial','Radial'],['pixelize','Pixelize'],['diagtl','Diagonal'],['fadeblack','Fade Through Black'],['fadewhite','Fade Through White'],['distance','Distance']
@@ -64,6 +76,10 @@ function showStudio(){
   document.querySelectorAll('[data-transition]').forEach(b=>b.onclick=()=>{projectTransition=b.dataset.transition;showStudio();});$('transDuration').oninput=e=>{transitionDuration=+e.target.value;$('transVal').textContent=transitionDuration.toFixed(1);};
  }else if(studioMode==='audio'){
   body.innerHTML='<p class="studio-note">Choose an audio clip on the AUDIO 1 timeline track to open its sound controls. Import music or voice recordings from Media.</p>';
+ }else if(studioMode==='filters'){
+  const c=clips[selectedClip];
+  body.innerHTML='<div class="control-group"><label>Color filters · choose one preset</label><div class="filter-grid">'+Object.entries(FILTER_PRESETS).map(([k,v])=>'<button class="filter-chip '+((c?.filter||'natural')===k?'active':'')+'" data-filter="'+k+'"><span class="filter-swatch swatch-'+k+'"></span>'+v.label+'</button>').join('')+'</div></div><div class="studio-note">Filters are separate from creative effects. Select a clip to apply a color look; the selected filter is included in MP4 export.</div>';
+  document.querySelectorAll('[data-filter]').forEach(b=>b.onclick=()=>{if(!c){toast('Select a video clip first.');return;}c.filter=b.dataset.filter;applyClipEffect(c);showStudio();});
  }else{
   const c=clips[selectedClip];
   body.innerHTML='<div class="control-group"><label>Video looks & filters</label><div class="effect-grid">'+Object.entries(EFFECTS).map(([k,v])=>'<button class="effect-chip '+((c?.effect||'none')===k?'active':'')+'" data-studiofx="'+k+'">'+v.label+'</button>').join('')+'</div></div><div class="control-group"><label>Effect strength · <span id="studioIntensity">'+(c?.intensity??75)+'%</span></label><input id="studioStrength" type="range" min="0" max="100" value="'+(c?.intensity??75)+'" '+(!c?'disabled':'')+'></div><div class="studio-note">Select a clip first. Filters are stored per clip and included in supported MP4 exports.</div>';
@@ -108,7 +124,7 @@ $('exportBtn').onclick=async()=>{
   for(let i=0;i<clips.length;i++){
    const c=clips[i],a=assets[c.asset],ext=(a.file.name.split('.').pop()||'mp4').replace(/[^a-z0-9]/gi,'').toLowerCase();
    const name='video_'+i+'.'+ext;await ff.writeFile(name,new Uint8Array(await a.file.arrayBuffer()));names.push(name);
-   const fx=EFFECTS[c.effect||'none']?.ff((c.intensity??75)/100)||'';filters.push('['+i+':v]trim=start='+c.start.toFixed(3)+':end='+c.end.toFixed(3)+',setpts=PTS-STARTPTS'+(fx?','+fx:'')+',scale=1280:720:force_original_aspect_ratio=decrease,pad=1280:720:(ow-iw)/2:(oh-ih)/2,setsar=1,fps=30,format=yuv420p[v'+i+']');labels.push('[v'+i+']');
+   const fx=EFFECTS[c.effect||'none']?.ff((c.intensity??75)/100)||'',filterFx=FILTER_PRESETS[c.filter||'natural']?.ff||'',visualFx=[fx,filterFx].filter(Boolean).join(',');filters.push('['+i+':v]trim=start='+c.start.toFixed(3)+':end='+c.end.toFixed(3)+',setpts=PTS-STARTPTS'+(visualFx?','+visualFx:'')+',scale=1280:720:force_original_aspect_ratio=decrease,pad=1280:720:(ow-iw)/2:(oh-ih)/2,setsar=1,fps=30,format=yuv420p[v'+i+']');labels.push('[v'+i+']');
    inputs.push('-i',name);
   }
   const audioLabels=[];
@@ -149,5 +165,5 @@ $('exportBtn').onclick=async()=>{
  }catch(err){console.error(err);toast('Export failed: '+(err?.message||'browser memory or codec limitation')+'. Try shorter/smaller clips.');}
  finally{btn.dataset.busy='0';btn.disabled=false;btn.textContent='Export video';}
 };
-document.querySelectorAll('.tool').forEach(b=>b.onclick=()=>{document.querySelectorAll('.tool').forEach(x=>x.classList.remove('active'));b.classList.add('active');const t=b.dataset.tool;if(t==='media')$('mediaPanel').scrollIntoView({behavior:'smooth'});else if(t==='text'){showInspector();$('overlayInput')?.focus();}else if(t==='audio'){studioMode='audio';showStudio();}else{studioMode=t==='transitions'?'transition':'video';showStudio();}});
+document.querySelectorAll('.tool').forEach(b=>b.onclick=()=>{document.querySelectorAll('.tool').forEach(x=>x.classList.remove('active'));b.classList.add('active');const t=b.dataset.tool;if(t==='media')$('mediaPanel').scrollIntoView({behavior:'smooth'});else if(t==='text'){showInspector();$('overlayInput')?.focus();}else if(t==='audio'){studioMode='audio';showStudio();}else{studioMode=t==='transitions'?'transition':t==='filters'?'filters':'video';showStudio();}});
 renderTimeline();
