@@ -1,5 +1,5 @@
 const $=id=>document.getElementById(id), video=$('video'), fileInput=$('fileInput');
-let assets=[], clips=[], audioClips=[], selectedAsset=-1, selectedClip=-1, selectedAudio=-1, studioMode='video', projectTransition='fade', transitionDuration=.5, zoom=1, playing=false, playTimer=null, overlayText='';
+let assets=[], clips=[], audioClips=[], selectedAsset=-1, selectedClip=-1, selectedAudio=-1, studioMode='video', projectTransition='fade', transitionDuration=1, zoom=1, playing=false, playTimer=null, overlayText='';
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const fmt=s=>{s=Math.max(0,Number(s)||0);return String(Math.floor(s/60)).padStart(2,'0')+':'+String(Math.floor(s%60)).padStart(2,'0')};
 const toast=s=>{let t=$('toast');t.textContent=s;t.classList.add('show');clearTimeout(toast.timer);toast.timer=setTimeout(()=>t.classList.remove('show'),2400)};
@@ -133,7 +133,7 @@ function showStudio(){
  document.querySelectorAll('[data-studiotab]').forEach(b=>b.onclick=()=>{studioMode=b.dataset.studiotab;showStudio();});
  const body=$('studioBody');
  if(studioMode==='transition'){
-  body.innerHTML='<div class="control-group"><label>Transition between every clip</label><div class="transition-grid">'+TRANSITIONS.map(([k,v])=>'<button class="effect-chip '+(projectTransition===k?'active':'')+'" data-transition="'+k+'">'+v+'</button>').join('')+'</div></div><div class="control-group"><label>Transition duration · <span id="transVal">'+transitionDuration.toFixed(1)+'</span>s</label><input id="transDuration" type="range" min=".2" max="2" step=".1" value="'+transitionDuration+'"></div><p class="studio-note">Applied between adjacent video clips during MP4 export. Keep each clip longer than the transition duration.</p>';
+  body.innerHTML='<div class="control-group"><label>Transition between every clip</label><div class="transition-grid">'+TRANSITIONS.map(([k,v])=>'<button class="effect-chip '+(projectTransition===k?'active':'')+'" data-transition="'+k+'">'+v+'</button>').join('')+'</div></div><div class="control-group"><label>Transition duration (seconds) · <span id="transVal">'+transitionDuration.toFixed(1)+'</span>s</label><input id="transDuration" type="range" min=".05" max="60" step=".05" value="'+transitionDuration+'"></div><p class="studio-note">Applied between adjacent clips during MP4 export. Duration can be set up to 60 seconds; it must be shorter than the adjacent clips.</p>';
   document.querySelectorAll('[data-transition]').forEach(b=>b.onclick=()=>{projectTransition=b.dataset.transition;showStudio();});$('transDuration').oninput=e=>{transitionDuration=+e.target.value;$('transVal').textContent=transitionDuration.toFixed(1);};
  }else if(studioMode==='audio'){
   body.innerHTML='<p class="studio-note">Choose an audio clip on the AUDIO 1 timeline track to open its sound controls. Import music or voice recordings from Media.</p>';
