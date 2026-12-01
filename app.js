@@ -92,7 +92,7 @@ function showStudio(){
   $('audVol').oninput=e=>{c.volume=+e.target.value/100;$('audVolVal').textContent=e.target.value+'%';};$('fadeIn').oninput=e=>{c.fadeIn=+e.target.value;$('fadeInVal').textContent=c.fadeIn.toFixed(1);};$('fadeOut').oninput=e=>{c.fadeOut=+e.target.value;$('fadeOutVal').textContent=c.fadeOut.toFixed(1);};document.querySelectorAll('[data-audiofx]').forEach(b=>b.onclick=()=>{c.audioEffect=b.dataset.audiofx;showStudio();});$('audioReset').onclick=()=>{c.volume=1;c.audioEffect='clean';c.fadeIn=0;c.fadeOut=0;showStudio();};
   return;
  }
- host.innerHTML='<div class="studio-banner"><b>✦ CREATIVE STUDIO</b><small>Effects · Color · Transitions · Audio</small></div><div class="studio-tabs"><button data-studiotab="video">Effects</button><button data-studiotab="filters">Filters</button><button data-studiotab="transition">Transitions</button><button data-studiotab="audio">Audio</button></div><div id="studioBody"></div>';
+ host.innerHTML='<div class="studio-banner"><b>✦ CREATIVE STUDIO</b><small>Effects · Color · Transitions · Audio</small></div><div class="studio-tabs"><button class="'+(studioMode==='video'?'active':'')+'" data-studiotab="video">Effects</button><button class="'+(studioMode==='filters'?'active':'')+'" data-studiotab="filters">Filters</button><button class="'+(studioMode==='transition'?'active':'')+'" data-studiotab="transition">Transitions</button><button class="'+(studioMode==='audio'?'active':'')+'" data-studiotab="audio">Audio</button></div><div id="studioBody"></div>';
  document.querySelectorAll('[data-studiotab]').forEach(b=>b.onclick=()=>{studioMode=b.dataset.studiotab;showStudio();});
  const body=$('studioBody');
  if(studioMode==='transition'){
