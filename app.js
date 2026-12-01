@@ -308,3 +308,5 @@ $('backVideoModes').onclick=()=>{$('videoApp').hidden=true;$('imageStudio').hidd
 $('enterImage').onclick=()=>{$('modeGate').hidden=true;$('videoApp').hidden=true;$('imageStudio').hidden=false;document.body.classList.add('image-mode-open');if(!currentImage())openImagePicker();};
 $('backToModes').onclick=()=>{$('imageStudio').hidden=true;$('videoApp').hidden=true;$('modeGate').hidden=false;document.body.classList.remove('image-mode-open','video-mode-open');};
 
+
+window.JESUS_EDITOR_STATE=()=>({clips,selectedClip});
