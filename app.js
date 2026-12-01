@@ -212,7 +212,7 @@ $('exportBtn').onclick=async()=>{
   for(let i=0;i<audioClips.length;i++){
    const a=assets[audioClips[i].asset],ext=(a.file.name.split('.').pop()||'mp3').replace(/[^a-z0-9]/gi,'').toLowerCase(),name='audio_'+i+'.'+ext;
    await ff.writeFile(name,new Uint8Array(await a.file.arrayBuffer()));inputs.push('-stream_loop','-1','-i',name);
-   const inputIndex=clips.length+i,ac=audioClips[i],af=AUDIO_EFFECTS[ac.audioEffect||'clean']?.ff||'';let chain='['+inputIndex+':a]atrim=duration='+outputDuration.toFixed(3)+',asetpts=PTS-STARTPTS'+(af?','+af:'')+',volume='+(ac.volume??1);if(ac.fadeIn>0)chain+=',afade=t=in:st=0:d='+Math.min(ac.fadeIn,outputDuration).toFixed(2);if(ac.fadeOut>0)chain+=',afade=t=out:st='+Math.max(0,outputDuration-ac.fadeOut).toFixed(2)+':d='+Math.min(ac.fadeOut,outputDuration).toFixed(2);filters.push(chain+'[a'+i+']');audioLabels.push('[a'+i+']');
+   const inputIndex=clips.length+i,ac=audioClips[i],af=AUDIO_EFFECTS[ac.audioEffect||'clean']?.ff||'';let chain='['+inputIndex+':a]atrim=duration='+totalDuration().toFixed(3)+',asetpts=PTS-STARTPTS'+(af?','+af:'')+',volume='+(ac.volume??1);if(ac.fadeIn>0)chain+=',afade=t=in:st=0:d='+Math.min(ac.fadeIn,totalDuration()).toFixed(2);if(ac.fadeOut>0)chain+=',afade=t=out:st='+Math.max(0,totalDuration()-ac.fadeOut).toFixed(2)+':d='+Math.min(ac.fadeOut,totalDuration()).toFixed(2);filters.push(chain+'[a'+i+']');audioLabels.push('[a'+i+']');
   }
   let outputDuration=clips[0].end-clips[0].start;
   if(clips.length===1){filters.push(labels[0]+'null[vout]');}
