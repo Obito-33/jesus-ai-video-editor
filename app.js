@@ -205,7 +205,7 @@ $('exportBtn').onclick=async()=>{
   for(let i=0;i<clips.length;i++){
    const c=clips[i],a=assets[c.asset],ext=(a.file.name.split('.').pop()||'mp4').replace(/[^a-z0-9]/gi,'').toLowerCase();
    const name='video_'+i+'.'+ext;await ff.writeFile(name,new Uint8Array(await a.file.arrayBuffer()));names.push(name);
-   const fx=EFFECTS[c.effect||'none']?.ff((c.intensity??75)/100)||'',filterFx=FILTER_PRESETS[c.filter||'natural']?.ff||'',visualFx=[fx,filterFx].filter(Boolean).join(',');filters.push('['+i+':v]trim=start='+c.start.toFixed(3)+':end='+c.end.toFixed(3)+',setpts=PTS-STARTPTS'+(visualFx?','+visualFx:'')+',scale=1280:720:force_original_aspect_ratio=decrease,pad=1280:720:(ow-iw)/2:(oh-ih)/2,setsar=1,fps=30,format=yuv420p[v'+i+']');labels.push('[v'+i+']');
+   const fx=EFFECTS[c.effect||'none']?.ff((c.intensity??75)/100)||'',filterFx=FILTER_PRESETS[c.filter||'natural']?.ff||'',visualFx=[fx,filterFx].filter(Boolean).join(',');filters.push('['+i+':v]trim=start='+c.start.toFixed(3)+':end='+c.end.toFixed(3)+',setpts=PTS-STARTPTS'+(visualFx?','+visualFx:'')+',scale=1280:720:force_original_aspect_ratio=decrease,pad=1280:720:(ow-iw)/2:(oh-ih)/2,setsar=1,fps=30,settb=AVTB,format=yuv420p[v'+i+']');labels.push('[v'+i+']');
    inputs.push('-i',name);
   }
   let outputDuration=clips[0].end-clips[0].start;
@@ -234,7 +234,7 @@ $('exportBtn').onclick=async()=>{
   const baseW=size==='4k'?3840:size==='720'?1280:1920,baseH=size==='4k'?2160:size==='720'?720:1080;
   const w=portrait?Math.round(baseH*9/16):square?baseH:baseW,h=portrait?baseH:square?baseH:baseH;
   // Apply the selected delivery resolution and frame rate to every video stream.
-  for(let i=0;i<clips.length;i++)filters[i]=filters[i].replace('scale=1280:720:force_original_aspect_ratio=decrease,pad=1280:720:(ow-iw)/2:(oh-ih)/2,setsar=1,fps=30','scale='+w+':'+h+':force_original_aspect_ratio=decrease,pad='+w+':'+h+':(ow-iw)/2:(oh-ih)/2,setsar=1,fps='+fps);
+  for(let i=0;i<clips.length;i++)filters[i]=filters[i].replace('scale=1280:720:force_original_aspect_ratio=decrease,pad=1280:720:(ow-iw)/2:(oh-ih)/2,setsar=1,fps=30,settb=AVTB','scale='+w+':'+h+':force_original_aspect_ratio=decrease,pad='+w+':'+h+':(ow-iw)/2:(oh-ih)/2,setsar=1,fps='+fps+',settb=AVTB');
   if(size==='4k')toast('4K rendering uses substantial memory. Keep clips short if your browser runs out of memory.');
   const args=[...inputs,'-filter_complex',filters.join(';'),'-map','[vout]'];
   if(audioLabels.length)args.push('-map','[aout]');else args.push('-an');
