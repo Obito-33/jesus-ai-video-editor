@@ -180,3 +180,23 @@ body{background:radial-gradient(ellipse at 50% -20%,#1a1b35 0%,#090c14 48%,#080b
 .image-layout button:disabled{opacity:.45}
 .image-topbar .brand strong{background:linear-gradient(90deg,#b7a5ff,#7fe2d5);background-clip:text;-webkit-background-clip:text;color:transparent}
 @media(max-width:600px){.image-topbar .brand small{display:none}.image-canvas-head{align-items:flex-start}.image-zoom{gap:4px}.image-zoom span{font-size:8px}}
+
+/* Professional media cards, preview player and consistent icon-only remove action */
+.asset{position:relative;padding:9px 9px 10px;min-height:154px;display:flex;flex-direction:column;gap:5px;transition:border-color .18s,background .18s}
+.asset:hover{background:#1b2434;border-color:#495572}
+.asset-thumb{height:66px;flex:0 0 66px;display:grid;place-items:center;border-radius:7px;background:linear-gradient(145deg,#252d43,#171e2d);margin:0 0 2px}
+.asset-name{padding-right:26px;font-size:10px;font-weight:600;color:#e7ebf5}
+.asset-type{font-size:9px;color:#8996ad}
+.asset-add{width:100%;margin-top:auto;border:1px solid #51458a;border-radius:6px;background:#27213f;color:#d7ceff;padding:7px 6px;font:600 10px 'DM Sans',sans-serif;cursor:pointer}
+.asset-add:hover{background:#382e5d;border-color:#8b76db}
+.asset-remove{position:absolute;top:7px;right:7px;width:23px;height:23px;display:grid;place-items:center;border:1px solid #4b3b4a;border-radius:7px;background:#211b27;color:#c5aeba;font:500 15px/1 'DM Sans',sans-serif;padding:0;cursor:pointer;z-index:2;opacity:.82;transition:.18s}
+.asset-remove:hover{opacity:1;background:#542c3b;border-color:#a65c75;color:#fff;transform:scale(1.05)}
+.stage{background:radial-gradient(ellipse at center,#111827 0%,#05070b 72%);padding:12px}
+.stage video{display:none;width:auto;height:auto;max-width:100%;max-height:100%;object-fit:contain;border-radius:4px;background:#000;outline:none}
+.preview-panel{min-height:0}
+.transport{flex:0 0 43px}
+#playBtn{font-size:13px}
+.track-area{overflow-x:auto;overflow-y:hidden}
+.clip{user-select:none}
+@media(max-width:1050px){.inspector{display:flex;grid-column:1/-1;border-top:1px solid var(--line);border-right:0;max-height:390px}.inspector-content{max-height:300px;overflow:auto}}
+@media(max-width:720px){.asset-list{grid-template-columns:repeat(2,minmax(0,1fr))}.asset{min-height:145px}.stage{min-height:230px}.inspector{display:flex;max-height:360px}}
