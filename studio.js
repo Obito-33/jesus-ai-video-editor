@@ -26,11 +26,11 @@
         if(!confirm('This media is used on the timeline. Remove it and its timeline clips too?'))return;
         clips=clips.filter(c=>c.asset!==i); audioClips=audioClips.filter(c=>c.asset!==i);
       }
-      assets.splice(i,1); clips.forEach(c=>{if(c.asset>i)c.asset--;}); audioClips.forEach(c=>{if(c.asset>i)c.asset--;});
+      const removedAsset=assets[i]; assets.splice(i,1); clips.forEach(c=>{if(c.asset>i)c.asset--;}); audioClips.forEach(c=>{if(c.asset>i)c.asset--;});
       if(selectedAsset===i)selectedAsset=-1; else if(selectedAsset>i)selectedAsset--;
       if(selectedClip>=clips.length)selectedClip=clips.length-1;
       if(selectedAudio>=audioClips.length)selectedAudio=audioClips.length-1;
-      if(assets[i]?.url)URL.revokeObjectURL(assets[i].url);
+      if(removedAsset?.url)URL.revokeObjectURL(removedAsset.url);
       if(selectedClip>=0 && clips[selectedClip]) setPreviewForClip(selectedClip);
       else { video.pause(); video.removeAttribute('src'); video.load(); video.style.display='none'; $('emptyState').style.display='block'; showInspector(); }
       renderAssets(); renderTimeline(); toast('Media removed from this project.');
@@ -102,7 +102,6 @@
     out.width=Math.round(w);out.height=Math.round(h);o.drawImage(canvas,(canvas.width-w)/2,(canvas.height-h)/2,w,h,0,0,out.width,out.height);
     const mime='image/png';out.toBlob(blob=>{if(!blob){toast('Image export failed.');return;}const a=document.createElement('a'),url=URL.createObjectURL(blob);a.href=url;a.download='jesus-ai-edited-image.png';a.click();URL.revokeObjectURL(url);toast('Edited image exported as PNG.');},mime);
   });
-  $('imageFileInput')?.addEventListener('change',e=>{imageFiles(e.target.files);picker.value='';});
   $('imageCanvasWrap')?.addEventListener('dragover',e=>e.preventDefault());
   $('imageCanvasWrap')?.addEventListener('drop',e=>{e.preventDefault();imageFiles([...e.dataTransfer.files].filter(f=>f.type.startsWith('image/')));});
   $('imageCanvasWrap')?.addEventListener('click',e=>{if(e.target=== $('imageCanvasWrap')||e.target===$('imageEmpty'))picker.click();});
