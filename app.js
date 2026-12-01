@@ -118,7 +118,7 @@ portrait:{label:'Portrait Pop',css:'contrast(1.08) saturate(1.18) brightness(1.0
  slate:{label:'Slate',css:'saturate(.6) contrast(1.1) hue-rotate(8deg)',ff:'eq=saturation=.6:contrast=1.1'}
 };
 const TRANSITIONS=[
- ['fade','Fade'],['dissolve','Cross Dissolve'],['wipeleft','Wipe Left'],['wiperight','Wipe Right'],['wipeup','Wipe Up'],['wipedown','Wipe Down'],['slideleft','Slide Left'],['slideright','Slide Right'],['slideup','Slide Up'],['slidedown','Slide Down'],['smoothleft','Smooth Left'],['smoothright','Smooth Right'],['circleopen','Circle Open'],['circleclose','Circle Close'],['radial','Radial'],['pixelize','Pixelize'],['diagtl','Diagonal'],['fadeblack','Fade Through Black'],['fadewhite','Fade Through White'],['distance','Distance']
+ ['fade','Fade'],['dissolve','Cross Dissolve'],['wipeleft','Wipe Left'],['wiperight','Wipe Right'],['wipeup','Wipe Up'],['wipedown','Wipe Down'],['slideleft','Slide Left'],['slideright','Slide Right'],['slideup','Slide Up'],['slidedown','Slide Down'],['smoothleft','Smooth Left'],['smoothright','Smooth Right'],['radial','Radial'],['pixelize','Pixelize'],['diagtl','Diagonal TL'],['diagtr','Diagonal TR'],['diagbl','Diagonal BL'],['diagbr','Diagonal BR'],['wipetl','Wipe TL'],['wipetr','Wipe TR'],['wipebl','Wipe BL'],['wipebr','Wipe BR'],['hblur','Horizontal Blur'],['zoomin','Zoom In'],['fadeblack','Fade Through Black'],['fadewhite','Fade Through White'],['fadegrays','Fade Through Grey'],['distance','Distance'],['squeezeh','Squeeze Horizontal'],['squeezev','Squeeze Vertical']
 ];
 function showStudio(){
  const host=$('inspectorContent');
