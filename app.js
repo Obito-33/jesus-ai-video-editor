@@ -184,8 +184,8 @@ async function getFFmpeg(){
  if(ffmpegInstance)return ffmpegInstance;
  if(!ffmpegLoading)ffmpegLoading=(async()=>{
   toast('Loading MP4 export engine (first load may take a minute)…');
-  const {FFmpeg}=await import('https://esm.sh/@ffmpeg/ffmpeg@0.12.10');
-  const {toBlobURL}=await import('https://esm.sh/@ffmpeg/util@0.12.1');
+  const {FFmpeg}=await import('https://cdn.jsdelivr.net/npm/@ffmpeg/ffmpeg@0.12.10/dist/esm/index.js');
+  const {toBlobURL}=await import('https://cdn.jsdelivr.net/npm/@ffmpeg/util@0.12.1/dist/esm/index.js');
   const ff=new FFmpeg();
   ff.on('log',({message})=>{if(message&&/frame=/.test(message))$('exportBtn').textContent='Rendering…';});
   ff.on('progress',({progress})=>{$('exportBtn').textContent='Rendering '+Math.max(0,Math.min(99,Math.round(progress*100)))+'%';});
@@ -208,12 +208,6 @@ $('exportBtn').onclick=async()=>{
    const fx=EFFECTS[c.effect||'none']?.ff((c.intensity??75)/100)||'',filterFx=FILTER_PRESETS[c.filter||'natural']?.ff||'',visualFx=[fx,filterFx].filter(Boolean).join(',');filters.push('['+i+':v]trim=start='+c.start.toFixed(3)+':end='+c.end.toFixed(3)+',setpts=PTS-STARTPTS'+(visualFx?','+visualFx:'')+',scale=1280:720:force_original_aspect_ratio=decrease,pad=1280:720:(ow-iw)/2:(oh-ih)/2,setsar=1,fps=30,format=yuv420p[v'+i+']');labels.push('[v'+i+']');
    inputs.push('-i',name);
   }
-  const audioLabels=[];
-  for(let i=0;i<audioClips.length;i++){
-   const a=assets[audioClips[i].asset],ext=(a.file.name.split('.').pop()||'mp3').replace(/[^a-z0-9]/gi,'').toLowerCase(),name='audio_'+i+'.'+ext;
-   await ff.writeFile(name,new Uint8Array(await a.file.arrayBuffer()));inputs.push('-stream_loop','-1','-i',name);
-   const inputIndex=clips.length+i,ac=audioClips[i],af=AUDIO_EFFECTS[ac.audioEffect||'clean']?.ff||'';let chain='['+inputIndex+':a]atrim=duration='+totalDuration().toFixed(3)+',asetpts=PTS-STARTPTS'+(af?','+af:'')+',volume='+(ac.volume??1);if(ac.fadeIn>0)chain+=',afade=t=in:st=0:d='+Math.min(ac.fadeIn,totalDuration()).toFixed(2);if(ac.fadeOut>0)chain+=',afade=t=out:st='+Math.max(0,totalDuration()-ac.fadeOut).toFixed(2)+':d='+Math.min(ac.fadeOut,totalDuration()).toFixed(2);filters.push(chain+'[a'+i+']');audioLabels.push('[a'+i+']');
-  }
   let outputDuration=clips[0].end-clips[0].start;
   if(clips.length===1){filters.push(labels[0]+'null[vout]');}
   else{
@@ -228,6 +222,12 @@ $('exportBtn').onclick=async()=>{
    }
    outputDuration=accumulated;filters.push(prev+'null[vout]');
   }
+  const audioLabels=[];
+  for(let i=0;i<audioClips.length;i++){
+   const a=assets[audioClips[i].asset],ext=(a.file.name.split('.').pop()||'mp3').replace(/[^a-z0-9]/gi,'').toLowerCase(),name='audio_'+i+'.'+ext;
+   await ff.writeFile(name,new Uint8Array(await a.file.arrayBuffer()));inputs.push('-stream_loop','-1','-i',name);
+   const inputIndex=clips.length+i,ac=audioClips[i],af=AUDIO_EFFECTS[ac.audioEffect||'clean']?.ff||'';let chain='['+inputIndex+':a]atrim=duration='+outputDuration.toFixed(3)+',asetpts=PTS-STARTPTS'+(af?','+af:'')+',volume='+(ac.volume??1);if(ac.fadeIn>0)chain+=',afade=t=in:st=0:d='+Math.min(ac.fadeIn,outputDuration).toFixed(2);if(ac.fadeOut>0)chain+=',afade=t=out:st='+Math.max(0,outputDuration-ac.fadeOut).toFixed(2)+':d='+Math.min(ac.fadeOut,outputDuration).toFixed(2);filters.push(chain+'[a'+i+']');audioLabels.push('[a'+i+']');
+  }
   if(audioLabels.length)filters.push(audioLabels.join('')+'amix=inputs='+audioLabels.length+':duration=longest:dropout_transition=2[aout]');
   const ratio=$('ratio').value,portrait=ratio==='9:16'||ratio==='4:5',square=ratio==='1:1';
   const size=String(window.JESUS_EXPORT_SIZE||'1080'),fps=Math.max(1,Math.min(60,Number(window.JESUS_EXPORT_FPS)||30));
@@ -238,7 +238,7 @@ $('exportBtn').onclick=async()=>{
   if(size==='4k')toast('4K rendering uses substantial memory. Keep clips short if your browser runs out of memory.');
   const args=[...inputs,'-filter_complex',filters.join(';'),'-map','[vout]'];
   if(audioLabels.length)args.push('-map','[aout]');else args.push('-an');
-  args.push('-c:v','libx264','-preset','ultrafast','-crf','23','-pix_fmt','yuv420p','-movflags','+faststart','-t',outputDuration.toFixed(3));
+  args.push('-c:v','libx264','-preset','ultrafast','-threads','1','-crf','23','-pix_fmt','yuv420p','-movflags','+faststart','-t',outputDuration.toFixed(3));
   if(audioLabels.length)args.push('-c:a','aac','-b:a','192k');
   args.push('jesus-ai-video.mp4');
   toast('Rendering your edited MP4…');
