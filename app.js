@@ -230,9 +230,12 @@ $('exportBtn').onclick=async()=>{
   }
   if(audioLabels.length)filters.push(audioLabels.join('')+'amix=inputs='+audioLabels.length+':duration=longest:dropout_transition=2[aout]');
   const ratio=$('ratio').value,portrait=ratio==='9:16'||ratio==='4:5',square=ratio==='1:1';
-  const w=portrait?720:square?720:1280,h=portrait?1280:square?720:720;
-  // Adapt the output canvas to the chosen aspect ratio.
-  for(let i=0;i<clips.length;i++)filters[i]=filters[i].replace('scale=1280:720:force_original_aspect_ratio=decrease,pad=1280:720:(ow-iw)/2:(oh-ih)/2','scale='+w+':'+h+':force_original_aspect_ratio=decrease,pad='+w+':'+h+':(ow-iw)/2:(oh-ih)/2');
+  const size=String(window.JESUS_EXPORT_SIZE||'1080'),fps=Math.max(1,Math.min(60,Number(window.JESUS_EXPORT_FPS)||30));
+  const baseW=size==='4k'?3840:size==='720'?1280:1920,baseH=size==='4k'?2160:size==='720'?720:1080;
+  const w=portrait?Math.round(baseH*9/16):square?baseH:baseW,h=portrait?baseH:square?baseH:baseH;
+  // Apply the selected delivery resolution and frame rate to every video stream.
+  for(let i=0;i<clips.length;i++)filters[i]=filters[i].replace('scale=1280:720:force_original_aspect_ratio=decrease,pad=1280:720:(ow-iw)/2:(oh-ih)/2,setsar=1,fps=30','scale='+w+':'+h+':force_original_aspect_ratio=decrease,pad='+w+':'+h+':(ow-iw)/2:(oh-ih)/2,setsar=1,fps='+fps);
+  if(size==='4k')toast('4K rendering uses substantial memory. Keep clips short if your browser runs out of memory.');
   const args=[...inputs,'-filter_complex',filters.join(';'),'-map','[vout]'];
   if(audioLabels.length)args.push('-map','[aout]');else args.push('-an');
   args.push('-c:v','libx264','-preset','ultrafast','-crf','23','-pix_fmt','yuv420p','-movflags','+faststart','-t',totalDuration().toFixed(3));
@@ -243,7 +246,7 @@ $('exportBtn').onclick=async()=>{
   const data=await ff.readFile('jesus-ai-video.mp4'),blob=new Blob([data.buffer],{type:'video/mp4'}),url=URL.createObjectURL(blob),link=document.createElement('a');
   link.href=url;link.download='jesus-ai-video.mp4';link.click();setTimeout(()=>URL.revokeObjectURL(url),60000);
   toast('MP4 export complete!'); 
- }catch(err){console.error(err);toast('Export failed: '+(err?.message||'browser memory or codec limitation')+'. Try shorter/smaller clips.');}
+ }catch(err){console.error(err);toast('Export failed: '+(err?.message||'unknown rendering error')+'. Try MP4 H.264, shorter clips, or 720p.');}
  finally{btn.dataset.busy='0';btn.disabled=false;btn.textContent='Export video';}
 };
 document.querySelectorAll('.tool').forEach(b=>b.onclick=()=>{document.querySelectorAll('.tool').forEach(x=>x.classList.remove('active'));b.classList.add('active');const t=b.dataset.tool;if(t==='media')$('mediaPanel').scrollIntoView({behavior:'smooth'});else if(t==='text'){showInspector();$('overlayInput')?.focus();}else if(t==='audio'){studioMode='audio';showStudio();}else{studioMode=t==='transitions'?'transition':t==='filters'?'filters':'video';showStudio();}});
