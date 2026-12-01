@@ -133,7 +133,7 @@ function showStudio(){
  document.querySelectorAll('[data-studiotab]').forEach(b=>b.onclick=()=>{studioMode=b.dataset.studiotab;showStudio();});
  const body=$('studioBody');
  if(studioMode==='transition'){
-  body.innerHTML='<div class="control-group"><label>Transition between every clip</label><div class="transition-grid">'+TRANSITIONS.map(([k,v])=>'<button class="effect-chip '+(projectTransition===k?'active':'')+'" data-transition="'+k+'">'+v+'</button>').join('')+'</div></div><div class="control-group"><label>Transition duration (seconds) · <span id="transVal">'+transitionDuration.toFixed(1)+'</span>s</label><input id="transDuration" type="range" min=".05" max="60" step=".05" value="'+transitionDuration+'"></div><p class="studio-note">Applied between adjacent clips during MP4 export. Duration can be set up to 60 seconds; it must be shorter than the adjacent clips.</p>';
+  body.innerHTML='<div class="control-group"><label>Transition between every clip</label><div class="transition-grid">'+TRANSITIONS.map(([k,v])=>'<button class="effect-chip '+(projectTransition===k?'active':'')+'" data-transition="'+k+'">'+v+'</button>').join('')+'</div></div><div class="control-group"><label>Transition duration (seconds) · <span id="transVal">'+transitionDuration.toFixed(1)+'</span>s</label><input id="transDuration" type="number" min="0.05" step="0.05" value="'+transitionDuration+'"></div><p class="studio-note">Applied between adjacent clips during MP4 export. No arbitrary 2-second limit: duration is constrained by the actual length of the neighboring clips.</p>';
   document.querySelectorAll('[data-transition]').forEach(b=>b.onclick=()=>{projectTransition=b.dataset.transition;showStudio();});$('transDuration').oninput=e=>{transitionDuration=+e.target.value;$('transVal').textContent=transitionDuration.toFixed(1);};
  }else if(studioMode==='audio'){
   body.innerHTML='<p class="studio-note">Choose an audio clip on the AUDIO 1 timeline track to open its sound controls. Import music or voice recordings from Media.</p>';
@@ -217,7 +217,7 @@ $('exportBtn').onclick=async()=>{
   let videoOut=labels[0];
   if(clips.length===1){filters.push(labels[0]+'null[vout]');}
   else{
-   let offset=clips[0].end-clips[0].start-transitionDuration,prev=labels[0];
+   const shortestClip=Math.min(...clips.map(c=>c.end-c.start));if(transitionDuration>=shortestClip)throw new Error('Transition must be shorter than the shortest clip ('+shortestClip.toFixed(2)+'s).');let offset=clips[0].end-clips[0].start-transitionDuration,prev=labels[0];
    for(let i=1;i<clips.length;i++){
     const next='[vx'+i+']',dur=Math.min(transitionDuration,clips[i-1].end-clips[i-1].start-.05,clips[i].end-clips[i].start-.05);
     if(dur<=0)throw new Error('A clip is too short for the selected transition. Reduce transition duration.');
