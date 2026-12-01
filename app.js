@@ -22,11 +22,21 @@ const EFFECTS={
  sharpen:{label:'Smart Sharpen',css:'contrast(1.08) saturate(1.05)',ff:k=>'unsharp=5:5:'+(0.2+1.1*k).toFixed(2)+':3:3:0'},
  night:{label:'Night Mood',css:'brightness(.78) contrast(1.28) saturate(.72) hue-rotate(12deg)',ff:k=>'eq=brightness='+(-.08-.12*k).toFixed(2)+':contrast='+(1+.35*k).toFixed(2)+':saturation='+(1-.38*k).toFixed(2)},
  glow:{label:'Neon Pop',css:'saturate(1.8) contrast(1.18) brightness(1.05)',ff:k=>'eq=saturation='+(1+.9*k).toFixed(2)+':contrast='+(1+.18*k).toFixed(2)+':brightness='+(0.025*k).toFixed(2)},
- mono:{label:'Matte Mono',css:'grayscale(1) contrast(1.12) brightness(1.08)',ff:k=>'hue=s=0,eq=contrast='+(1+.18*k).toFixed(2)+':brightness='+(0.04*k).toFixed(2)}
+ mono:{label:'Matte Mono',css:'grayscale(1) contrast(1.12) brightness(1.08)',ff:k=>'hue=s=0,eq=contrast='+(1+.18*k).toFixed(2)+':brightness='+(0.04*k).toFixed(2)},
+film:{label:'Film Grain',css:'contrast(1.08) saturate(.9)',ff:k=>'noise=alls='+(5+24*k).toFixed(0)+':allf=t+u'},
+ vignette:{label:'Cinematic Vignette',css:'brightness(.96) contrast(1.12)',ff:k=>'vignette=PI/5'},
+ blur:{label:'Motion Soft Blur',css:'blur(1.2px)',ff:k=>'gblur=sigma='+(0.5+2.5*k).toFixed(2)},
+ edge:{label:'Edge Sketch',css:'grayscale(1) contrast(1.8)',ff:k=>'edgedetect=mode=colormix:high='+(0.08+0.3*k).toFixed(2)},
+ negative:{label:'Negative',css:'invert(1)',ff:k=>'negate'},
+ mirror:{label:'Mirror',css:'none',ff:k=>'hflip'},
+ flip:{label:'Vertical Flip',css:'none',ff:k=>'vflip'},
+ chroma:{label:'Color Boost',css:'saturate(1.9) contrast(1.15)',ff:k=>'eq=saturation='+(1+1.1*k).toFixed(2)+':contrast=1.15'},
+ bleach:{label:'Bleach Bypass',css:'grayscale(.55) contrast(1.35) saturate(.7)',ff:k=>'hue=s='+(1-.55*k).toFixed(2)+',eq=contrast='+(1+.35*k).toFixed(2)},
+ hazy:{label:'Hazy Light',css:'brightness(1.13) contrast(.9) saturate(1.12)',ff:k=>'gblur=sigma='+(0.2+.7*k).toFixed(2)+',eq=brightness='+(0.04+.06*k).toFixed(2)+':contrast=.92'}
 };
 function applyClipEffect(c){const effect=EFFECTS[c.effect||'none'],filter=FILTER_PRESETS[c.filter||'natural'];if(video.src===assets[c.asset]?.url)video.style.filter=[effect?.css||'none',filter?.css||'none'].filter(x=>x!=='none').join(' ')||'none';}
 function showInspector(){const c=clips[selectedClip];if(!c){$('inspectorContent').innerHTML='<div class="inspector-empty">Select a video clip to edit its trim, effects, speed and volume.</div>';return;}const a=assets[c.asset];c.effect=c.effect||'none';c.intensity=c.intensity??75;$('inspectorContent').innerHTML='<div class="control-group"><label>Selected clip</label><b>'+esc(a.name)+'</b></div><div class="control-group"><label>Clip in · <span id="inVal">'+fmt(c.start)+'</span></label><input id="trimStart" type="range" min="0" max="'+a.duration+'" step=".05" value="'+c.start+'"></div><div class="control-group"><label>Clip out · <span id="outVal">'+fmt(c.end)+'</span></label><input id="trimEnd" type="range" min="0" max="'+a.duration+'" step=".05" value="'+c.end+'"></div><div class="control-group"><label>Playback speed</label><select id="speed"><option value=".25">0.25×</option><option value=".5">0.5×</option><option value="1" selected>1× Normal</option><option value="1.5">1.5×</option><option value="2">2×</option></select></div><div class="control-group"><label>Volume</label><input id="volume" type="range" min="0" max="1" step=".05" value="1"></div><div class="control-group"><label>Overlay text</label><input id="overlayInput" type="text" placeholder="Add title or caption" value="'+esc(overlayText)+'"></div><div class="effect-panel"><div class="effect-heading"><b>Creative effects</b><span>PER CLIP</span></div><div class="effect-grid">'+Object.entries(EFFECTS).filter(([k])=>k!=='none').map(([k,v])=>'<button class="effect-chip '+(c.effect===k?'active':'')+'" data-effect="'+k+'">'+v.label+'</button>').join('')+'</div><div class="control-group"><label>Effect intensity · <span id="effectValue">'+c.intensity+'%</span></label><input id="effectIntensity" type="range" min="0" max="100" value="'+c.intensity+'"></div><button class="btn ghost" id="clearEffect">Remove effect</button></div><div class="control-group"><button class="btn ghost" id="resetTrim">Reset this clip trim</button></div>';
-$('trimStart').oninput=e=>{c.start=Math.min(+e.target.value,c.end-.05);$('inVal').textContent=fmt(c.start);if(video.src===a.url)video.currentTime=c.start;renderTimeline();};$('trimEnd').oninput=e=>{c.end=Math.max(+e.target.value,c.start+.05);$('outVal').textContent=fmt(c.end);renderTimeline();};$('speed').onchange=e=>video.playbackRate=+e.target.value;$('volume').oninput=e=>video.volume=+e.target.value;$('overlayInput').oninput=e=>{overlayText=e.target.value;$('textOverlay').textContent=overlayText;};document.querySelectorAll('[data-effect]').forEach(b=>b.onclick=()=>{c.effect=b.dataset.effect;document.querySelectorAll('[data-effect]').forEach(x=>x.classList.toggle('active',x===b));applyClipEffect(c);});$('effectIntensity').oninput=e=>{c.intensity=+e.target.value;$('effectValue').textContent=c.intensity+'%';applyClipEffect(c);};$('clearEffect').onclick=()=>{c.effect='none';c.intensity=75;video.style.filter='none';showInspector();};$('resetTrim').onclick=()=>{c.start=0;c.end=a.duration;setPreviewForClip(selectedClip);};applyClipEffect(c);}
+$('trimStart').oninput=e=>{c.start=Math.min(+e.target.value,c.end-.05);$('inVal').textContent=fmt(c.start);if(video.src===a.url)video.currentTime=c.start;renderTimeline();};$('trimEnd').oninput=e=>{c.end=Math.max(+e.target.value,c.start+.05);$('outVal').textContent=fmt(c.end);renderTimeline();};$('speed').onchange=e=>video.playbackRate=+e.target.value;$('volume').oninput=e=>video.volume=+e.target.value;$('overlayInput').oninput=e=>{overlayText=e.target.value;$('textOverlay').textContent=overlayText;};document.querySelectorAll('[data-effect]').forEach(b=>b.onclick=()=>{c.effect=b.dataset.effect;document.querySelectorAll('[data-effect]').forEach(x=>x.classList.toggle('active',x===b));applyClipEffect(c);});$('effectIntensity').oninput=e=>{c.intensity=+e.target.value;$('effectValue').textContent=c.intensity+'%';applyClipEffect(c);};$('clearEffect').onclick=()=>{c.effect='none';c.intensity=75;applyClipEffect(c);showInspector();};$('resetTrim').onclick=()=>{c.start=0;c.end=a.duration;setPreviewForClip(selectedClip);};applyClipEffect(c);}
 
 
 const AUDIO_EFFECTS={
@@ -54,7 +64,21 @@ const FILTER_PRESETS={
  faded:{label:'Faded',css:'contrast(.86) brightness(1.08) saturate(.8)',ff:'eq=contrast=.86:brightness=.08:saturation=.8'},
  golden:{label:'Golden Hour',css:'sepia(.3) saturate(1.25) brightness(1.04)',ff:'colorbalance=rs=.08:gs=.025:bs=-.08,eq=saturation=1.25:brightness=.04'},
  ice:{label:'Icy Blue',css:'hue-rotate(175deg) saturate(.72) brightness(1.05)',ff:'colorbalance=rs=-.08:gs=.01:bs=.1,eq=saturation=.85'},
- fadedmono:{label:'Soft B&W',css:'grayscale(1) contrast(.9)',ff:'hue=s=0,eq=contrast=.9'}
+ fadedmono:{label:'Soft B&W',css:'grayscale(1) contrast(.9)',ff:'hue=s=0,eq=contrast=.9'},
+portrait:{label:'Portrait Pop',css:'contrast(1.08) saturate(1.18) brightness(1.02)',ff:'eq=contrast=1.08:saturation=1.18:brightness=.02'},
+ cinema:{label:'Cinema 238',css:'contrast(1.2) saturate(.9) brightness(.96)',ff:'eq=contrast=1.2:saturation=.9:brightness=-.04'},
+ arctic:{label:'Arctic',css:'hue-rotate(18deg) saturate(.9) contrast(1.08)',ff:'colorbalance=rs=-.06:gs=.01:bs=.08'},
+ rose:{label:'Rose',css:'sepia(.16) hue-rotate(320deg) saturate(1.2)',ff:'colorbalance=rs=.08:gs=-.02:bs=.03'},
+ lavender:{label:'Lavender',css:'hue-rotate(285deg) saturate(.82)',ff:'colorbalance=rs=.04:gs=-.02:bs=.07'},
+ forest:{label:'Forest',css:'hue-rotate(25deg) saturate(1.2) contrast(1.06)',ff:'colorbalance=rs=-.03:gs=.07:bs=-.04'},
+ sunset:{label:'Sunset',css:'sepia(.22) saturate(1.5) hue-rotate(345deg)',ff:'colorbalance=rs=.1:gs=.02:bs=-.08,eq=saturation=1.25'},
+ pastel:{label:'Pastel',css:'saturate(.72) brightness(1.12) contrast(.88)',ff:'eq=saturation=.72:brightness=.12:contrast=.88'},
+ drama:{label:'Drama',css:'contrast(1.4) saturate(.88) brightness(.92)',ff:'eq=contrast=1.4:saturation=.88:brightness=-.08'},
+ matte:{label:'Matte',css:'contrast(.88) brightness(1.06) saturate(.9)',ff:'eq=contrast=.88:brightness=.06:saturation=.9'},
+ bleach:{label:'Bleach',css:'contrast(1.25) saturate(.55)',ff:'eq=contrast=1.25:saturation=.55'},
+ amber:{label:'Amber',css:'sepia(.4) saturate(1.25)',ff:'colorbalance=rs=.1:gs=.03:bs=-.1'},
+ emerald:{label:'Emerald',css:'hue-rotate(55deg) saturate(1.18)',ff:'colorbalance=rs=-.04:gs=.09:bs=-.03'},
+ slate:{label:'Slate',css:'saturate(.6) contrast(1.1) hue-rotate(8deg)',ff:'eq=saturation=.6:contrast=1.1'}
 };
 const TRANSITIONS=[
  ['fade','Fade'],['dissolve','Cross Dissolve'],['wipeleft','Wipe Left'],['wiperight','Wipe Right'],['wipeup','Wipe Up'],['wipedown','Wipe Down'],['slideleft','Slide Left'],['slideright','Slide Right'],['slideup','Slide Up'],['slidedown','Slide Down'],['smoothleft','Smooth Left'],['smoothright','Smooth Right'],['circleopen','Circle Open'],['circleclose','Circle Close'],['radial','Radial'],['pixelize','Pixelize'],['diagtl','Diagonal'],['fadeblack','Fade Through Black'],['fadewhite','Fade Through White'],['distance','Distance']
@@ -68,7 +92,7 @@ function showStudio(){
   $('audVol').oninput=e=>{c.volume=+e.target.value/100;$('audVolVal').textContent=e.target.value+'%';};$('fadeIn').oninput=e=>{c.fadeIn=+e.target.value;$('fadeInVal').textContent=c.fadeIn.toFixed(1);};$('fadeOut').oninput=e=>{c.fadeOut=+e.target.value;$('fadeOutVal').textContent=c.fadeOut.toFixed(1);};document.querySelectorAll('[data-audiofx]').forEach(b=>b.onclick=()=>{c.audioEffect=b.dataset.audiofx;showStudio();});$('audioReset').onclick=()=>{c.volume=1;c.audioEffect='clean';c.fadeIn=0;c.fadeOut=0;showStudio();};
   return;
  }
- host.innerHTML='<div class="studio-banner"><b>✦ CREATIVE STUDIO</b><small>Effects · Color · Transitions · Audio</small></div><div class="studio-tabs"><button class="'+(studioMode==='video'?'active':'')+'" data-studiotab="video">Video FX</button><button data-studiotab="transition">Transitions</button><button data-studiotab="audio">Audio FX</button></div><div id="studioBody"></div>';
+ host.innerHTML='<div class="studio-banner"><b>✦ CREATIVE STUDIO</b><small>Effects · Color · Transitions · Audio</small></div><div class="studio-tabs"><button data-studiotab="video">Effects</button><button data-studiotab="filters">Filters</button><button data-studiotab="transition">Transitions</button><button data-studiotab="audio">Audio</button></div><div id="studioBody"></div>';
  document.querySelectorAll('[data-studiotab]').forEach(b=>b.onclick=()=>{studioMode=b.dataset.studiotab;showStudio();});
  const body=$('studioBody');
  if(studioMode==='transition'){
