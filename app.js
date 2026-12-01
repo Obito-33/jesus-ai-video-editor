@@ -260,6 +260,7 @@ $('imageFit').onclick=()=>{const c=$('imageCanvas'),wrap=$('imageCanvasWrap');if
 $('imageReset').onclick=()=>{if(!currentImage())return;loadImageItem(currentImage(),imageSelected);};
 $('imageExport').onclick=()=>{if(!currentImage())return toast('Import an image first.');const c=$('imageCanvas');c.toBlob(blob=>{if(!blob)return toast('Image export failed.');const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=(currentImage().name.replace(/\.[^.]+$/,'')||'jesus-ai-image')+'.png';a.click();setTimeout(()=>URL.revokeObjectURL(url),30000);toast('PNG image exported.');},'image/png');};
 $('enterVideo').onclick=()=>{$('modeGate').hidden=true;$('videoApp').hidden=false;document.body.classList.add('video-mode-open');};
+$('backVideoModes').onclick=()=>{$('videoApp').hidden=true;$('imageStudio').hidden=true;$('modeGate').hidden=false;document.body.classList.remove('video-mode-open','image-mode-open');};
 $('enterImage').onclick=()=>{$('modeGate').hidden=true;$('videoApp').hidden=true;$('imageStudio').hidden=false;document.body.classList.add('image-mode-open');if(!currentImage())openImagePicker();};
 $('backToModes').onclick=()=>{$('imageStudio').hidden=true;$('videoApp').hidden=true;$('modeGate').hidden=false;document.body.classList.remove('image-mode-open','video-mode-open');};
 
