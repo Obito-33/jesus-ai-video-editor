@@ -118,7 +118,7 @@ portrait:{label:'Portrait Pop',css:'contrast(1.08) saturate(1.18) brightness(1.0
  slate:{label:'Slate',css:'saturate(.6) contrast(1.1) hue-rotate(8deg)',ff:'eq=saturation=.6:contrast=1.1'}
 };
 const TRANSITIONS=[
- ['fade','Fade'],['dissolve','Cross Dissolve'],['wipeleft','Wipe Left'],['wiperight','Wipe Right'],['wipeup','Wipe Up'],['wipedown','Wipe Down'],['slideleft','Slide Left'],['slideright','Slide Right'],['slideup','Slide Up'],['slidedown','Slide Down'],['smoothleft','Smooth Left'],['smoothright','Smooth Right'],['radial','Radial'],['pixelize','Pixelize'],['diagtl','Diagonal TL'],['diagtr','Diagonal TR'],['diagbl','Diagonal BL'],['diagbr','Diagonal BR'],['wipetl','Wipe TL'],['wipetr','Wipe TR'],['wipebl','Wipe BL'],['wipebr','Wipe BR'],['hblur','Horizontal Blur'],['zoomin','Zoom In'],['fadeblack','Fade Through Black'],['fadewhite','Fade Through White'],['fadegrays','Fade Through Grey'],['distance','Distance'],['squeezeh','Squeeze Horizontal'],['squeezev','Squeeze Vertical']
+ ['fade','Fade'],['dissolve','Cross Dissolve'],['wipeleft','Wipe Left'],['wiperight','Wipe Right'],['wipeup','Wipe Up'],['wipedown','Wipe Down'],['slideleft','Slide Left'],['slideright','Slide Right'],['slideup','Slide Up'],['slidedown','Slide Down'],['smoothleft','Smooth Left'],['smoothright','Smooth Right'],['smoothup','Smooth Up'],['smoothdown','Smooth Down'],['radial','Radial'],['pixelize','Pixelize'],['diagtl','Diagonal TL'],['diagtr','Diagonal TR'],['diagbl','Diagonal BL'],['diagbr','Diagonal BR'],['hblur','Horizontal Blur'],['zoomin','Zoom In'],['fadeblack','Fade Through Black'],['fadewhite','Fade Through White'],['fadegrays','Fade Through Grey'],['distance','Distance'],['circleopen','Circle Open'],['circleclose','Circle Close']
 ];
 function showStudio(){
  const host=$('inspectorContent');
@@ -134,7 +134,7 @@ function showStudio(){
  const body=$('studioBody');
  if(studioMode==='transition'){
   body.innerHTML='<div class="control-group"><label>Transition between every clip</label><div class="transition-grid">'+TRANSITIONS.map(([k,v])=>'<button class="effect-chip '+(projectTransition===k?'active':'')+'" data-transition="'+k+'">'+v+'</button>').join('')+'</div></div><div class="control-group"><label>Transition duration (seconds) · <span id="transVal">'+transitionDuration.toFixed(1)+'</span>s</label><input id="transDuration" type="number" min="0.05" step="0.05" value="'+transitionDuration+'"></div><p class="studio-note">Applied between adjacent clips during MP4 export. No arbitrary 2-second limit: duration is constrained by the actual length of the neighboring clips.</p>';
-  document.querySelectorAll('[data-transition]').forEach(b=>b.onclick=()=>{projectTransition=b.dataset.transition;showStudio();});$('transDuration').oninput=e=>{transitionDuration=+e.target.value;$('transVal').textContent=transitionDuration.toFixed(1);};
+  document.querySelectorAll('[data-transition]').forEach(b=>b.onclick=()=>{projectTransition=b.dataset.transition;showStudio();});$('transDuration').oninput=e=>{transitionDuration=Math.max(0.05,Math.min(30,Number(e.target.value)||0.5));$('transVal').textContent=transitionDuration.toFixed(1);};
  }else if(studioMode==='audio'){
   body.innerHTML='<p class="studio-note">Choose an audio clip on the AUDIO 1 timeline track to open its sound controls. Import music or voice recordings from Media.</p>';
  }else if(studioMode==='filters'){
@@ -212,21 +212,21 @@ $('exportBtn').onclick=async()=>{
   for(let i=0;i<audioClips.length;i++){
    const a=assets[audioClips[i].asset],ext=(a.file.name.split('.').pop()||'mp3').replace(/[^a-z0-9]/gi,'').toLowerCase(),name='audio_'+i+'.'+ext;
    await ff.writeFile(name,new Uint8Array(await a.file.arrayBuffer()));inputs.push('-stream_loop','-1','-i',name);
-   const inputIndex=clips.length+i,ac=audioClips[i],af=AUDIO_EFFECTS[ac.audioEffect||'clean']?.ff||'';let chain='['+inputIndex+':a]atrim=duration='+totalDuration().toFixed(3)+',asetpts=PTS-STARTPTS'+(af?','+af:'')+',volume='+(ac.volume??1);if(ac.fadeIn>0)chain+=',afade=t=in:st=0:d='+Math.min(ac.fadeIn,totalDuration()).toFixed(2);if(ac.fadeOut>0)chain+=',afade=t=out:st='+Math.max(0,totalDuration()-ac.fadeOut).toFixed(2)+':d='+Math.min(ac.fadeOut,totalDuration()).toFixed(2);filters.push(chain+'[a'+i+']');audioLabels.push('[a'+i+']');
+   const inputIndex=clips.length+i,ac=audioClips[i],af=AUDIO_EFFECTS[ac.audioEffect||'clean']?.ff||'';let chain='['+inputIndex+':a]atrim=duration='+outputDuration.toFixed(3)+',asetpts=PTS-STARTPTS'+(af?','+af:'')+',volume='+(ac.volume??1);if(ac.fadeIn>0)chain+=',afade=t=in:st=0:d='+Math.min(ac.fadeIn,outputDuration).toFixed(2);if(ac.fadeOut>0)chain+=',afade=t=out:st='+Math.max(0,outputDuration-ac.fadeOut).toFixed(2)+':d='+Math.min(ac.fadeOut,outputDuration).toFixed(2);filters.push(chain+'[a'+i+']');audioLabels.push('[a'+i+']');
   }
-  let videoOut=labels[0];
+  let outputDuration=clips[0].end-clips[0].start;
   if(clips.length===1){filters.push(labels[0]+'null[vout]');}
   else{
-   const shortestClip=Math.min(...clips.map(c=>c.end-c.start));if(transitionDuration>=shortestClip)throw new Error('Transition must be shorter than the shortest clip ('+shortestClip.toFixed(2)+'s).');let offset=clips[0].end-clips[0].start-transitionDuration,prev=labels[0];
+   let accumulated=outputDuration,prev=labels[0];
    for(let i=1;i<clips.length;i++){
-    const next='[vx'+i+']',dur=Math.min(transitionDuration,clips[i-1].end-clips[i-1].start-.05,clips[i].end-clips[i].start-.05);
-    if(dur<=0)throw new Error('A clip is too short for the selected transition. Reduce transition duration.');
-    const off=Math.max(0,offset);
-    filters.push(prev+labels[i]+'xfade=transition='+projectTransition+':duration='+dur.toFixed(2)+':offset='+off.toFixed(2)+next);
-    prev=next;
-    if(i<clips.length-1)offset+=clips[i].end-clips[i].start-dur;
+    const previousLength=clips[i-1].end-clips[i-1].start,currentLength=clips[i].end-clips[i].start;
+    const requested=Math.max(0.05,Number(transitionDuration)||0.5),dur=Math.min(requested,previousLength-0.05,currentLength-0.05);
+    if(dur<=0)throw new Error('Clip '+(i+1)+' is too short for a transition. Trim less or choose a shorter transition.');
+    const next='[vx'+i+']',off=Math.max(0,accumulated-dur);
+    filters.push(prev+labels[i]+'xfade=transition='+projectTransition+':duration='+dur.toFixed(3)+':offset='+off.toFixed(3)+next);
+    prev=next;accumulated+=currentLength-dur;
    }
-   filters.push(prev+'null[vout]');
+   outputDuration=accumulated;filters.push(prev+'null[vout]');
   }
   if(audioLabels.length)filters.push(audioLabels.join('')+'amix=inputs='+audioLabels.length+':duration=longest:dropout_transition=2[aout]');
   const ratio=$('ratio').value,portrait=ratio==='9:16'||ratio==='4:5',square=ratio==='1:1';
@@ -238,7 +238,7 @@ $('exportBtn').onclick=async()=>{
   if(size==='4k')toast('4K rendering uses substantial memory. Keep clips short if your browser runs out of memory.');
   const args=[...inputs,'-filter_complex',filters.join(';'),'-map','[vout]'];
   if(audioLabels.length)args.push('-map','[aout]');else args.push('-an');
-  args.push('-c:v','libx264','-preset','ultrafast','-crf','23','-pix_fmt','yuv420p','-movflags','+faststart','-t',totalDuration().toFixed(3));
+  args.push('-c:v','libx264','-preset','ultrafast','-crf','23','-pix_fmt','yuv420p','-movflags','+faststart','-t',outputDuration.toFixed(3));
   if(audioLabels.length)args.push('-c:a','aac','-b:a','192k');
   args.push('jesus-ai-video.mp4');
   toast('Rendering your edited MP4…');
