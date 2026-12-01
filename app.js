@@ -23,6 +23,59 @@ function openPicker(){$('fileInput').click();}$('importBtn').onclick=$('importSi
 $('ratio').onchange=e=>$('stage').style.aspectRatio=e.target.value.replace(':',' / ');
 $('newProject').onclick=()=>{if(!confirm('Start a new project? All imported media and timeline edits will be cleared.'))return;stopPlayback();assets.forEach(a=>URL.revokeObjectURL(a.url));assets=[];clips=[];audioClips=[];selectedAsset=selectedClip=-1;video.removeAttribute('src');video.load();video.style.display='none';$('emptyState').style.display='block';$('assetList').innerHTML='';$('textOverlay').textContent='';overlayText='';$('inspectorContent').innerHTML='<div class="inspector-empty">Select a clip or import media to see editing controls.</div>';renderTimeline();};
 $('zoomIn').onclick=()=>{zoom=Math.min(4,zoom+.25);renderTimeline();};$('zoomOut').onclick=()=>{zoom=Math.max(.5,zoom-.25);renderTimeline();};
-$('exportBtn').onclick=()=>toast('Timeline editing is ready. Combined multi-clip MP4/WebM rendering is the next export-engine step; current export button is not yet a merged render.');
+let ffmpegInstance=null,ffmpegLoading=null;
+async function getFFmpeg(){
+ if(ffmpegInstance)return ffmpegInstance;
+ if(!ffmpegLoading)ffmpegLoading=(async()=>{
+  toast('Loading MP4 export engine (first load may take a minute)…');
+  const {FFmpeg}=await import('https://esm.sh/@ffmpeg/ffmpeg@0.12.10');
+  const {toBlobURL}=await import('https://esm.sh/@ffmpeg/util@0.12.1');
+  const ff=new FFmpeg();
+  ff.on('log',({message})=>{if(message&&/frame=/.test(message))$('exportBtn').textContent='Rendering…';});
+  ff.on('progress',({progress})=>{$('exportBtn').textContent='Rendering '+Math.max(0,Math.min(99,Math.round(progress*100)))+'%';});
+  const base='https://cdn.jsdelivr.net/npm/@ffmpeg/core@0.12.6/dist/umd';
+  await ff.load({coreURL:await toBlobURL(base+'/ffmpeg-core.js','text/javascript'),wasmURL:await toBlobURL(base+'/ffmpeg-core.wasm','application/wasm')});
+  ffmpegInstance=ff;return ff;
+ })();
+ try{return await ffmpegLoading;}catch(err){ffmpegLoading=null;throw err;}
+}
+$('exportBtn').onclick=async()=>{
+ if(!clips.length){toast('Add at least one video clip before exporting.');return;}
+ const btn=$('exportBtn');if(btn.dataset.busy==='1')return;btn.dataset.busy='1';btn.disabled=true;
+ let ff;
+ try{
+  ff=await getFFmpeg();
+  const names=[],inputs=[],filters=[],labels=[];
+  for(let i=0;i<clips.length;i++){
+   const c=clips[i],a=assets[c.asset],ext=(a.file.name.split('.').pop()||'mp4').replace(/[^a-z0-9]/gi,'').toLowerCase();
+   const name='video_'+i+'.'+ext;await ff.writeFile(name,new Uint8Array(await a.file.arrayBuffer()));names.push(name);
+   filters.push('['+i+':v]trim=start='+c.start.toFixed(3)+':end='+c.end.toFixed(3)+',setpts=PTS-STARTPTS,scale=1280:720:force_original_aspect_ratio=decrease,pad=1280:720:(ow-iw)/2:(oh-ih)/2,setsar=1,fps=30,format=yuv420p[v'+i+']');labels.push('[v'+i+']');
+   inputs.push('-i',name);
+  }
+  const audioLabels=[];
+  for(let i=0;i<audioClips.length;i++){
+   const a=assets[audioClips[i].asset],ext=(a.file.name.split('.').pop()||'mp3').replace(/[^a-z0-9]/gi,'').toLowerCase(),name='audio_'+i+'.'+ext;
+   await ff.writeFile(name,new Uint8Array(await a.file.arrayBuffer()));inputs.push('-stream_loop','-1','-i',name);
+   const inputIndex=clips.length+i;filters.push('['+inputIndex+':a]atrim=duration='+totalDuration().toFixed(3)+',asetpts=PTS-STARTPTS,volume=1[a'+i+']');audioLabels.push('[a'+i+']');
+  }
+  filters.push(labels.join('')+'concat=n='+clips.length+':v=1:a=0[vout]');
+  if(audioLabels.length)filters.push(audioLabels.join('')+'amix=inputs='+audioLabels.length+':duration=longest:dropout_transition=2[aout]');
+  const ratio=$('ratio').value,portrait=ratio==='9:16'||ratio==='4:5',square=ratio==='1:1';
+  const w=portrait?720:square?720:1280,h=portrait?1280:square?720:720;
+  // Adapt the output canvas to the chosen aspect ratio.
+  for(let i=0;i<clips.length;i++)filters[i]=filters[i].replace('scale=1280:720:force_original_aspect_ratio=decrease,pad=1280:720:(ow-iw)/2:(oh-ih)/2','scale='+w+':'+h+':force_original_aspect_ratio=decrease,pad='+w+':'+h+':(ow-iw)/2:(oh-ih)/2');
+  const args=[...inputs,'-filter_complex',filters.join(';'),'-map','[vout]'];
+  if(audioLabels.length)args.push('-map','[aout]');else args.push('-an');
+  args.push('-c:v','libx264','-preset','ultrafast','-crf','23','-pix_fmt','yuv420p','-movflags','+faststart','-t',totalDuration().toFixed(3));
+  if(audioLabels.length)args.push('-c:a','aac','-b:a','192k');
+  args.push('jesus-ai-video.mp4');
+  toast('Rendering your edited MP4…');
+  await ff.exec(args);
+  const data=await ff.readFile('jesus-ai-video.mp4'),blob=new Blob([data.buffer],{type:'video/mp4'}),url=URL.createObjectURL(blob),link=document.createElement('a');
+  link.href=url;link.download='jesus-ai-video.mp4';link.click();setTimeout(()=>URL.revokeObjectURL(url),60000);
+  toast('MP4 export complete!'); 
+ }catch(err){console.error(err);toast('Export failed: '+(err?.message||'browser memory or codec limitation')+'. Try shorter/smaller clips.');}
+ finally{btn.dataset.busy='0';btn.disabled=false;btn.textContent='Export video';}
+};
 document.querySelectorAll('.tool').forEach(b=>b.onclick=()=>{document.querySelectorAll('.tool').forEach(x=>x.classList.remove('active'));b.classList.add('active');const t=b.dataset.tool;if(t==='media')$('mediaPanel').scrollIntoView({behavior:'smooth'});else if(t==='text'){showInspector();$('overlayInput')?.focus();}else if(t==='audio')toast('Import audio in Media; it will appear on AUDIO 1. Audio mixing/export is still in development.');else toast(t[0].toUpperCase()+t.slice(1)+' panel: use the Inspector controls on a selected video clip.');});
 renderTimeline();
