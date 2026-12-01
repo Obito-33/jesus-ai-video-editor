@@ -9,3 +9,14 @@
 .effect-chip:hover{border-color:#8b6cff;background:#25213c}
 .effect-chip.active{border-color:#9b83ff;background:linear-gradient(120deg,#41346e,#292442);color:#fff;box-shadow:0 0 0 1px #8b6cff55 inset}
 .effect-panel .btn{font-size:10px;padding:7px}
+
+
+.studio-banner{border:1px solid #40345f;background:linear-gradient(135deg,#211a38,#15232f);border-radius:10px;padding:12px;display:flex;flex-direction:column;gap:5px;color:#e9e2ff;font-size:11px}
+.studio-banner small{font-size:9px;color:#9eabc1}
+.studio-tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;background:#0c111b;padding:4px;border-radius:8px}
+.studio-tabs button{border:0;background:transparent;color:#8995ab;padding:7px 3px;border-radius:6px;font:600 9px 'DM Sans';cursor:pointer}
+.studio-tabs button.active{background:#3a3060;color:#fff}
+.transition-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.audio-effect-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.studio-note{font-size:9px;color:#8491a8;line-height:1.6;background:#151b28;border:1px solid #283144;padding:9px;border-radius:7px}
+.inspector-content:has(.studio-banner){gap:11px}
