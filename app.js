@@ -241,11 +241,11 @@ $('exportBtn').onclick=async()=>{
   if(audioLabels.length)args.push('-map','[aout]');else args.push('-an');
   args.push('-c:v','libx264','-preset','ultrafast','-threads','1','-crf','23','-pix_fmt','yuv420p','-movflags','+faststart','-t',outputDuration.toFixed(3));
   if(audioLabels.length)args.push('-c:a','aac','-b:a','192k');
-  args.push('jesus-ai-video.mp4');
+  args.push('tamil-pasanga-vtc-video.mp4');
   toast('Rendering your edited MP4…');
   await ff.exec(args);
-  const data=await ff.readFile('jesus-ai-video.mp4'),blob=new Blob([data.buffer],{type:'video/mp4'}),url=URL.createObjectURL(blob),link=document.createElement('a');
-  link.href=url;link.download='jesus-ai-video.mp4';link.click();setTimeout(()=>URL.revokeObjectURL(url),60000);
+  const data=await ff.readFile('tamil-pasanga-vtc-video.mp4'),blob=new Blob([data.buffer],{type:'video/mp4'}),url=URL.createObjectURL(blob),link=document.createElement('a');
+  link.href=url;link.download='tamil-pasanga-vtc-video.mp4';link.click();setTimeout(()=>URL.revokeObjectURL(url),60000);
   toast('MP4 export complete!'); 
  }catch(err){console.error(err);toast('Export failed: '+(err?.message||'unknown rendering error')+'. Try MP4 H.264, shorter clips, or 720p.');}
  finally{btn.dataset.busy='0';btn.disabled=false;btn.textContent='Export video';}
@@ -306,7 +306,7 @@ $('imageImport').onclick=$('imageImportEmpty').onclick=openImagePicker;
 $('imageFileInput').onchange=e=>{importImageFiles(e.target.files);e.target.value='';};
 $('imageFit').onclick=()=>{const c=$('imageCanvas'),wrap=$('imageCanvasWrap');if(!c.hidden){c.style.maxWidth='100%';c.style.maxHeight='100%';}};
 $('imageReset').onclick=()=>{if(!currentImage())return;loadImageItem(currentImage(),imageSelected);};
-$('imageExport').onclick=()=>{if(!currentImage())return toast('Import an image first.');const c=$('imageCanvas');c.toBlob(blob=>{if(!blob)return toast('Image export failed.');const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=(currentImage().name.replace(/\.[^.]+$/,'')||'jesus-ai-image')+'.png';a.click();setTimeout(()=>URL.revokeObjectURL(url),30000);toast('PNG image exported.');},'image/png');};
+$('imageExport').onclick=()=>{if(!currentImage())return toast('Import an image first.');const c=$('imageCanvas');c.toBlob(blob=>{if(!blob)return toast('Image export failed.');const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=(currentImage().name.replace(/\.[^.]+$/,'')||'vtc-image')+'.png';a.click();setTimeout(()=>URL.revokeObjectURL(url),30000);toast('PNG image exported.');},'image/png');};
 $('enterVideo').onclick=()=>{$('modeGate').hidden=true;$('videoApp').hidden=false;document.body.classList.add('video-mode-open');};
 $('backVideoModes').onclick=()=>{$('videoApp').hidden=true;$('imageStudio').hidden=true;$('modeGate').hidden=false;document.body.classList.remove('video-mode-open','image-mode-open');};
 $('enterImage').onclick=()=>{$('modeGate').hidden=true;$('videoApp').hidden=true;$('imageStudio').hidden=false;document.body.classList.add('image-mode-open');if(!currentImage())openImagePicker();};
