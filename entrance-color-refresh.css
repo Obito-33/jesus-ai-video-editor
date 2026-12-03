@@ -1,0 +1,54 @@
+/* Entrance refresh: trust-building midnight navy, creative teal and warm amber.
+   Scope is intentionally limited to the landing/intro page. */
+#modeGate.mode-gate{
+ background:
+  radial-gradient(ellipse at 82% 8%,rgba(36,190,173,.18),transparent 36%),
+  radial-gradient(ellipse at 12% 88%,rgba(240,174,78,.10),transparent 32%),
+  linear-gradient(135deg,#071722 0%,#0b202b 52%,#102b35 100%)!important;
+ color:#f5fbfc!important;
+}
+#modeGate>.dash-top{background:rgba(6,19,28,.96)!important;border-bottom:1px solid #28505a!important}
+#modeGate .dash-logo{background:linear-gradient(145deg,#1eb6a5,#087b82)!important;border:1px solid #70e1d0!important;box-shadow:0 8px 24px #12b9a344!important}
+#modeGate .dash-brand em{color:#61d9c9!important}
+#modeGate .dash-brand small,#modeGate .dash-top-caption{color:#91b7bd!important}
+#modeGate .dash-status{color:#f4c477!important}
+#modeGate .dash-avatar{background:#123b43!important;border:1px solid #3b928c!important}
+#modeGate>.dash-sidebar{background:#091a24!important;border-right:1px solid #21434c!important}
+#modeGate .dash-side-label{color:#7fa5ac!important}
+#modeGate .dash-nav{color:#c1d4d7!important}
+#modeGate .dash-nav.active,#modeGate .dash-nav:hover{background:linear-gradient(100deg,#126b6b,#16434d)!important;border-color:#39a99e!important;box-shadow:inset 3px 0 #f1bd68!important;color:#fff!important}
+#modeGate .dash-side-note{background:linear-gradient(145deg,#12333c,#10252f)!important;border-color:#2c5b60!important}
+#modeGate .dash-side-note b{color:#f2c779!important}
+#modeGate .dash-side-note p{color:#a9c4c8!important}
+#modeGate>.dash-main{background:radial-gradient(ellipse at 88% 8%,#1c9f951b,transparent 35%),transparent!important}
+#modeGate .dash-hero{background:linear-gradient(112deg,#123943 0%,#14515a 48%,#17313d 100%)!important;border:1px solid #347e7d!important;box-shadow:0 18px 48px #0005,inset 0 1px #ffffff16!important}
+#modeGate .dash-hero:after{background:radial-gradient(ellipse at 78% 35%,#8de4d31c,transparent 34%),linear-gradient(120deg,transparent 55%,#ffffff0a 55.2%,transparent 56%)!important}
+#modeGate .dash-eyebrow{color:#f2ca82!important}
+#modeGate .dash-hero h1{color:#f7ffff!important}
+#modeGate .dash-hero h1 i{color:#76e0d0!important}
+#modeGate .dash-hero p{color:#c3dcde!important}
+#modeGate .dash-primary{background:linear-gradient(110deg,#f4c879,#e5a84c)!important;border:1px solid #ffe1a5!important;color:#172b2e!important;box-shadow:0 8px 24px #e6ad4b38!important}
+#modeGate .dash-primary:hover{filter:brightness(1.08)!important;box-shadow:0 10px 30px #e6ad4b55!important}
+#modeGate .dash-glow{background:#4ed4c52b!important}
+#modeGate .art-frame{background:linear-gradient(145deg,#247e7c,#15343e)!important;border-color:#71cfc2!important;color:#eafff9!important}
+#modeGate .art-frame-two{background:linear-gradient(145deg,#d29b4e,#59452e)!important;border-color:#f3ce86!important}
+#modeGate .art-wave{background:linear-gradient(90deg,transparent,#f2c879,transparent)!important;box-shadow:0 0 18px #f2c87988!important}
+#modeGate .dash-art-caption{color:#f0cf91!important}
+#modeGate .dash-section-head h2{color:#f4fbfc!important}
+#modeGate .dash-section-head p{color:#a9c4c8!important}
+#modeGate .dash-section-tag{background:#102d35!important;border-color:#39716f!important;color:#f0ca83!important}
+#modeGate .dash-studio-card{background:linear-gradient(145deg,#122e39,#10232d)!important;border-color:#2c5660!important;color:#f6ffff!important;box-shadow:0 8px 24px #0003!important}
+#modeGate .dash-video-card{background:radial-gradient(ellipse at 90% 8%,#22b9a52b,transparent 42%),linear-gradient(145deg,#123b43,#102630)!important}
+#modeGate .dash-image-card{background:radial-gradient(ellipse at 90% 8%,#d6a14a24,transparent 42%),linear-gradient(145deg,#263544,#172a35)!important}
+#modeGate .dash-studio-card:hover{border-color:#64cfc0!important;box-shadow:0 14px 34px #0005,0 0 0 1px #64cfc022!important}
+#modeGate .dash-video-card .dash-card-icon{background:#146b68!important;border-color:#51b9a9!important;color:#eafff8!important}
+#modeGate .dash-image-card .dash-card-icon{background:#70552f!important;border-color:#d4ad68!important;color:#fff4d8!important}
+#modeGate .dash-card-label{color:#f0c97e!important}
+#modeGate .dash-studio-card>small{color:#b7cdd0!important}
+#modeGate .dash-card-cta{color:#f0cb83!important}
+#modeGate .dash-quick{background:#102630!important;border-color:#294b55!important;color:#f5ffff!important}
+#modeGate .dash-quick:hover{background:#153b43!important;border-color:#48afa4!important;box-shadow:0 9px 24px #0004!important}
+#modeGate .dash-quick>span{color:#65d7c7!important}
+#modeGate .dash-quick>small{color:#a9c2c6!important}
+#modeGate .dash-footer{border-color:#29464e!important;color:#8eafb4!important}
+@media(max-width:620px){#modeGate .dash-hero{background:linear-gradient(145deg,#14515a,#102d39)!important}}
