@@ -1,0 +1,106 @@
+/* TAMIL PASANGA VTC premium color system — separate identity per workspace */
+:root{
+ --premium-ink:#f7f7fb;--premium-muted:#a5a8b8;--premium-line:#303044;
+ --premium-violet:#8b5cf6;--premium-gold:#f3c969;--premium-cyan:#36d9ef;--premium-green:#49e0b4;
+}
+html{scroll-behavior:smooth}
+button,.dash-studio-card,.dash-quick,.tool,.page-tab,.image-tool{transition:background .2s ease,color .2s ease,border-color .2s ease,box-shadow .2s ease,transform .2s ease!important}
+button:focus-visible{outline:2px solid var(--premium-cyan)!important;outline-offset:3px}
+button:active,.dash-quick:active,.dash-studio-card:active{transform:translateY(1px) scale(.985)!important}
+/* Entrance: premium midnight purple with warm gold */
+.mode-gate{background:radial-gradient(ellipse at 78% 0%,#7046c52b,transparent 38%),radial-gradient(ellipse at 10% 90%,#b8892c14,transparent 32%),linear-gradient(145deg,#090811,#11101c 60%,#171222)!important;color:#f8f5ff!important}
+.dash-top{background:#0d0b16f5!important;border-bottom:1px solid #393047!important}
+.dash-brand b{color:#fff!important}.dash-brand em{color:#c5a1ff!important}
+.dash-logo{background:linear-gradient(145deg,#8b5cf6,#4c2d8f)!important;border:1px solid #a78bfa!important;color:white!important;box-shadow:0 8px 24px #8b5cf633}
+.dash-brand small,.dash-top-caption{color:#a8a0b7!important}
+.dash-status{color:#f3c969!important}.dash-avatar{background:#241a36!important;border:1px solid #70549a!important;color:#f5e9ff!important}
+.dash-sidebar{background:#100d19!important;border-color:#332941!important}
+.dash-side-label{color:#8f829f!important}
+.dash-nav{color:#c4bbd0!important}
+.dash-nav.active,.dash-nav:hover{background:linear-gradient(100deg,#5b3b92,#37234e)!important;border-color:#9872d0!important;color:#fff!important;box-shadow:0 7px 20px #8b5cf626!important}
+.dash-side-note{background:#171222!important;border-color:#3b304d!important}
+.dash-side-note b{color:#f3c969!important}.dash-side-note p{color:#a99fb6!important}
+.dash-main{background:radial-gradient(ellipse at 85% 8%,#7c4ac51a,transparent 32%),#100e18!important}
+.dash-hero{background:linear-gradient(115deg,#241633 0%,#33204e 55%,#171421 100%)!important;border:1px solid #6d4c91!important;box-shadow:0 18px 55px #0005, inset 0 1px #ffffff14!important}
+.dash-hero:after{background:linear-gradient(120deg,transparent 56%,#ffffff0b 56.2%,transparent 56.8%)!important}
+.dash-eyebrow{color:#e3c77d!important}
+.dash-hero h1{color:#fff!important}.dash-hero h1 i{color:#d6b7ff!important}
+.dash-hero p{color:#d1c8dc!important}
+.dash-primary{background:linear-gradient(110deg,#f0cf7b,#d7a94d)!important;color:#21182b!important;border:1px solid #ffe5a3!important;box-shadow:0 8px 25px #d7a94d33!important}
+.dash-primary:hover{box-shadow:0 10px 32px #d7a94d55!important;filter:brightness(1.08)}
+.art-frame{background:linear-gradient(145deg,#68459a,#21172e)!important;border-color:#c2a1e9!important;box-shadow:0 12px 30px #0008!important}
+.art-frame-two{background:linear-gradient(145deg,#b28b4b,#382b32)!important}
+.art-wave{background:linear-gradient(90deg,transparent,#f2d17d,transparent)!important;box-shadow:0 0 18px #e6c26b77!important}
+.dash-art-caption{color:#e6ca89!important}
+.dash-section-head h2{color:#f6f0ff!important}.dash-section-head p{color:#aaa0b8!important}
+.dash-section-tag{color:#e6ca89!important;border-color:#65513b!important;background:#211a20!important}
+.dash-studio-card{background:linear-gradient(145deg,#1b1725,#15131d)!important;border-color:#393044!important;color:#fff!important;box-shadow:0 8px 24px #0002!important}
+.dash-studio-card:hover{background:linear-gradient(145deg,#292039,#191522)!important;border-color:#a47ad8!important;box-shadow:0 14px 34px #0005,0 0 0 1px #a47ad822!important;transform:translateY(-3px)!important}
+.dash-video-card .dash-card-icon{background:linear-gradient(145deg,#744bc0,#362052)!important;border-color:#a783e1!important;color:#fff!important}
+.dash-image-card .dash-card-icon{background:linear-gradient(145deg,#a77a35,#47311c)!important;border-color:#d4ae67!important;color:#fff!important}
+.dash-card-label{color:#d5b66f!important}.dash-studio-card>b{color:#fff!important}.dash-studio-card>small{color:#bcb4c7!important}
+.dash-card-cta{color:#e8ca83!important;border-color:#ffffff1a!important}
+.dash-quick{background:#191521!important;border-color:#393044!important;color:#fff!important}
+.dash-quick:hover{background:#282035!important;border-color:#9270c4!important;box-shadow:0 9px 24px #0004!important;transform:translateY(-2px)!important}
+.dash-quick>span{color:#d8b76d!important}.dash-quick>b{color:#f5efff!important}.dash-quick>small{color:#aaa0b8!important}
+.dash-footer{border-color:#393044!important;color:#8f8799!important}
+/* Video editing: premium graphite with electric cyan accents */
+body.video-mode-open{background:#0b0e13!important;color:#eef4f7!important}
+.topbar{background:linear-gradient(90deg,#11151d,#151c25)!important;border-color:#293541!important;color:#f5f8fa!important;box-shadow:0 5px 22px #0005!important}
+.brand b,.brand strong{color:#f6f8fa!important}.brand strong{color:#50dff0!important}.brand small{color:#8899a5!important}
+.brandmark{background:linear-gradient(145deg,#087f91,#123c4a)!important;border:1px solid #42d8e7!important;color:#fff!important;box-shadow:0 5px 18px #16c7db33}
+.page-tab{color:#a9bac4!important;border:1px solid transparent!important}
+.page-tab.active,.page-tab:hover{background:#123541!important;color:#7befff!important;border-color:#277d8a!important;box-shadow:inset 0 -2px #49d9e8!important}
+.top-actions .primary,.btn.primary{background:linear-gradient(110deg,#20b9ca,#147f99)!important;border:1px solid #56e1ee!important;color:#041519!important;box-shadow:0 5px 17px #14bfd033!important}
+.app{background:#0b1017!important;color:#eaf3f7!important}
+.left-panel,.timeline-panel,.inspector{background:linear-gradient(180deg,#151c26,#101720)!important;border-color:#2a3945!important}
+.workspace{background:#0e151e!important}
+.media-panel,.preview-panel,.inspector{border-color:#293b48!important}
+.section-head h2,.timeline-top h2{color:#f1f8fa!important}
+.section-head p,.timeline-hint{color:#91a5b2!important}
+.tool{color:#a9bac5!important;border:1px solid transparent!important}
+.tool.active,.tool:hover{background:linear-gradient(145deg,#12404b,#172c3b)!important;color:#78efff!important;border-color:#287e8b!important;box-shadow:0 5px 18px #00d9f222!important}
+.tool-group-label{color:#63818f!important}
+.dropzone{background:linear-gradient(145deg,#151f2b,#101923)!important;border:1px dashed #42606e!important;color:#eaf4f7!important}
+.dropzone:hover{border-color:#54ddea!important;box-shadow:inset 0 0 28px #24cde012!important}
+.asset{background:#17222d!important;border:1px solid #2d424f!important;color:#edf6f8!important}
+.asset.selected{border-color:#4bd8e7!important;box-shadow:0 0 0 1px #4bd8e744,0 8px 22px #0004!important}
+.asset-name{color:#f0f8fa!important}.asset-type{color:#91a7b3!important}
+.asset-add{background:#174653!important;border:1px solid #287f8c!important;color:#a2f6ff!important}
+.stage{background:#030609!important;border:1px solid #36515e!important;box-shadow:0 12px 35px #0008!important}
+.round{background:linear-gradient(145deg,#1b7180,#123b48)!important;color:#e7fcff!important;border:1px solid #399aaa!important}
+.track{background:#111b25!important;border-color:#2b3c48!important}
+.track-labels{color:#a9b9c2!important}
+.clip{background:linear-gradient(100deg,#087d8c,#20aab4)!important;border:1px solid #55e2e9!important;color:#031417!important}
+.clip.audio{background:linear-gradient(100deg,#335b9c,#5686c9)!important;border-color:#9cbcff!important;color:#fff!important}
+.playhead{background:#ffcf70!important}
+.studio-banner{background:linear-gradient(110deg,#123b47,#182638)!important;border:1px solid #2e7a88!important;color:#effcff!important}
+.studio-tabs button.active,.effect-chip.active,.filter-chip.active{background:#14515e!important;border-color:#3ac9d8!important;color:#c7fbff!important}
+.control-group label{color:#c7d5dc!important}
+.control-group input[type=range]{accent-color:#39cddd}
+/* Image editing: premium dark emerald and violet studio */
+body.image-mode-open{background:#0b1110!important;color:#effbf6!important}
+.image-topbar{background:linear-gradient(90deg,#101a18,#171923)!important;border-color:#29423b!important;color:#f3fff9!important;box-shadow:0 5px 22px #0005!important}
+.image-topbar .brand strong{color:#6de7b9!important}
+.image-topbar .brandmark{background:linear-gradient(145deg,#087c59,#214d43)!important;border-color:#52d6a0!important}
+.image-layout{background:#0d1513!important}
+.image-tools,.image-inspector{background:linear-gradient(180deg,#14201d,#101817)!important;border-color:#2b423b!important;color:#edfff6!important}
+.image-section-title,.image-inspector-head span{color:#78d9ad!important}
+.image-tool{color:#afc5ba!important;border:1px solid transparent!important}
+.image-tool.active,.image-tool:hover{background:linear-gradient(110deg,#174b3a,#26233d)!important;border-color:#4baf8a!important;color:#c6ffe7!important;box-shadow:0 6px 18px #31c78b1c!important}
+.image-canvas-panel{background:radial-gradient(ellipse at 50% 45%,#1d302a,#0d1513 70%)!important;color:#effbf6!important}
+.image-canvas-head h2{color:#effbf6!important}.image-canvas-head p,.image-bottom{color:#9db5aa!important}
+.image-canvas-wrap{background:#080d0c!important;border:1px solid #365248!important;box-shadow:0 15px 40px #0008!important}
+.image-empty{color:#b6cfc2!important}
+.image-inspector-head{border-color:#2b453b!important}
+.image-inspector-body{color:#eafff3!important}
+.image-library{border-color:#2b453b!important}
+.image-library-item{background:#17241f!important;border-color:#2c493d!important;color:#edfff5!important}
+.image-library-item.active{border-color:#64d7a4!important}
+.image-library-item span{color:#eafff3!important}
+.image-inspector input[type=range]{accent-color:#55d9a1}
+.image-inspector select,.image-inspector input[type=text]{background:#18251f!important;color:#effff7!important;border-color:#3c5b4c!important}
+.image-top-actions .primary{background:linear-gradient(110deg,#37c88f,#7d65d9)!important;border:0!important;color:#071710!important}
+.image-top-actions .ghost{background:#1a2922!important;color:#c5e8d5!important;border-color:#3a5948!important}
+.toast{box-shadow:0 10px 30px #0007!important}
+@media(max-width:700px){.dash-hero{background:linear-gradient(145deg,#2b1a43,#15121f)!important}.dash-hero-art{opacity:.55}.page-dock{scrollbar-width:thin}}
