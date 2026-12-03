@@ -314,3 +314,25 @@ $('backToModes').onclick=()=>{$('imageStudio').hidden=true;$('videoApp').hidden=
 
 
 window.JESUS_EDITOR_STATE=()=>({clips,selectedClip});
+
+/* Premium UX feedback: subtle click sound and temporary export notice */
+(()=>{
+ let audioCtx=null,lastSound=0;
+ document.addEventListener('click',e=>{
+  const target=e.target.closest('button,[role="button"],.tool,.page-tab,.dash-studio-card,.dash-quick');
+  if(!target||target.disabled||target.dataset.silentClick==='1')return;
+  const now=Date.now();if(now-lastSound<45)return;lastSound=now;
+  try{
+   const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;
+   audioCtx=audioCtx||new AC();if(audioCtx.state==='suspended')audioCtx.resume();
+   const osc=audioCtx.createOscillator(),gain=audioCtx.createGain();
+   osc.type='sine';osc.frequency.setValueAtTime(740,audioCtx.currentTime);
+   osc.frequency.exponentialRampToValueAtTime(510,audioCtx.currentTime+.035);
+   gain.gain.setValueAtTime(.0001,audioCtx.currentTime);
+   gain.gain.exponentialRampToValueAtTime(.018,audioCtx.currentTime+.006);
+   gain.gain.exponentialRampToValueAtTime(.0001,audioCtx.currentTime+.055);
+   osc.connect(gain);gain.connect(audioCtx.destination);osc.start();osc.stop(audioCtx.currentTime+.06);
+  }catch(_){}
+ },true);
+})();
+$('exportBtn').onclick=()=>{const btn=$('exportBtn');if(btn){btn.disabled=false;btn.dataset.busy='0';btn.textContent='Export video';}toast("Now can't export");};
