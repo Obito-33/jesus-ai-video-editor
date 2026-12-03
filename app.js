@@ -336,3 +336,60 @@ window.JESUS_EDITOR_STATE=()=>({clips,selectedClip});
  },true);
 })();
 $('exportBtn').onclick=()=>{const btn=$('exportBtn');if(btn){btn.disabled=false;btn.dataset.busy='0';btn.textContent='Export video';}toast("Now can't export");};
+
+
+/* Transition preview engine: animate each incoming timeline clip. */
+(()=>{
+ const originalSetPreviewForClip = setPreviewForClip;
+ const transitionFrames = (name) => {
+  const hidden = {opacity:0};
+  const shown = {opacity:1};
+  const frames = {
+   fade:[hidden,shown], dissolve:[hidden,shown],
+   fadeblack:[{opacity:0,filter:'brightness(0)'},{opacity:1,filter:'brightness(1)'}],
+   fadewhite:[{opacity:0,filter:'brightness(3)'},{opacity:1,filter:'brightness(1)'}],
+   fadegrays:[{opacity:0,filter:'grayscale(1)'},{opacity:1,filter:'grayscale(0)'}],
+   wipeleft:[{clipPath:'inset(0 100% 0 0)'},{clipPath:'inset(0 0 0 0)'}],
+   wiperight:[{clipPath:'inset(0 0 0 100%)'},{clipPath:'inset(0 0 0 0)'}],
+   wipeup:[{clipPath:'inset(100% 0 0 0)'},{clipPath:'inset(0 0 0 0)'}],
+   wipedown:[{clipPath:'inset(0 0 100% 0)'},{clipPath:'inset(0 0 0 0)'}],
+   slideleft:[{transform:'translateX(100%)',opacity:.4},{transform:'translateX(0)',opacity:1}],
+   slideright:[{transform:'translateX(-100%)',opacity:.4},{transform:'translateX(0)',opacity:1}],
+   slideup:[{transform:'translateY(100%)',opacity:.4},{transform:'translateY(0)',opacity:1}],
+   slidedown:[{transform:'translateY(-100%)',opacity:.4},{transform:'translateY(0)',opacity:1}],
+   smoothleft:[{clipPath:'inset(0 100% 0 0)',transform:'translateX(5%)'},{clipPath:'inset(0 0 0 0)',transform:'translateX(0)'}],
+   smoothright:[{clipPath:'inset(0 0 0 100%)',transform:'translateX(-5%)'},{clipPath:'inset(0 0 0 0)',transform:'translateX(0)'}],
+   smoothup:[{clipPath:'inset(100% 0 0 0)',transform:'translateY(5%)'},{clipPath:'inset(0 0 0 0)',transform:'translateY(0)'}],
+   smoothdown:[{clipPath:'inset(0 0 100% 0)',transform:'translateY(-5%)'},{clipPath:'inset(0 0 0 0)',transform:'translateY(0)'}],
+   zoomin:[{transform:'scale(1.35)',opacity:0},{transform:'scale(1)',opacity:1}],
+   circleopen:[{clipPath:'circle(0% at 50% 50%)'},{clipPath:'circle(75% at 50% 50%)'}],
+   circleclose:[{clipPath:'circle(0% at 50% 50%)'},{clipPath:'circle(75% at 50% 50%)'}],
+   radial:[{clipPath:'circle(0% at 50% 50%)'},{clipPath:'circle(75% at 50% 50%)'}],
+   pixelize:[{filter:'blur(14px)',opacity:.2},{filter:'blur(0)',opacity:1}],
+   hblur:[{filter:'blur(18px)',opacity:.25},{filter:'blur(0)',opacity:1}],
+   distance:[{transform:'scale(1.2)',opacity:0},{transform:'scale(1)',opacity:1}],
+   diagtl:[{clipPath:'polygon(0 0,0 0,0 0)'},{clipPath:'polygon(0 0,100% 0,100% 100%,0 100%)'}],
+   diagtr:[{clipPath:'polygon(100% 0,100% 0,100% 0)'},{clipPath:'polygon(0 0,100% 0,100% 100%,0 100%)'}],
+   diagbl:[{clipPath:'polygon(0 100%,0 100%,0 100%)'},{clipPath:'polygon(0 0,100% 0,100% 100%,0 100%)'}],
+   diagbr:[{clipPath:'polygon(100% 100%,100% 100%,100% 100%)'},{clipPath:'polygon(0 0,100% 0,100% 100%,0 100%)'}]
+  };
+  return frames[name] || [hidden,shown];
+ };
+ setPreviewForClip = async function(i, autoplay=false){
+  const previous=selectedClip, wasPlaying=playing;
+  await originalSetPreviewForClip(i,false);
+  if(i!==previous && previous>=0 && video.animate){
+   const ms=Math.max(120,Math.min(3000,(Number(transitionDuration)||.5)*1000));
+   try{
+    const animation=video.animate(transitionFrames(projectTransition),{duration:ms,easing:'ease-in-out',fill:'both'});
+    await animation.finished.catch(()=>{});
+    animation.cancel();
+   }catch(_){}
+  }
+  if(autoplay || wasPlaying){
+   playing=true;
+   try{await video.play();$('playBtn').textContent='Ⅱ';}
+   catch(_){playing=false;toast('Could not play this clip.');}
+  }
+ };
+})();
