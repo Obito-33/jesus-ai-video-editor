@@ -1,0 +1,11 @@
+/* Tamil Pasanga VTC media editor branding and grouped tool navigation */
+.brandmark{font-size:12px!important;letter-spacing:-1px!important}
+.tool-group-label{width:100%;padding:9px 5px 2px;color:#74849c;font-size:8px;font-weight:900;letter-spacing:1.5px;text-align:center}
+.left-panel{align-content:start!important}
+.tool{min-height:49px!important}
+.dash-brand .dash-cross{font-size:16px!important;font-weight:900!important;letter-spacing:-2px}
+.dash-hero-copy h1{max-width:620px}
+.asset{cursor:pointer}
+.asset.selected{border-color:#9a86ff!important;box-shadow:0 0 0 1px #9a86ff55}
+.asset-add{white-space:nowrap}
+@media(max-width:720px){.tool-group-label{display:none!important}.left-panel{gap:4px!important}.tool{min-width:62px!important}}
