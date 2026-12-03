@@ -1,0 +1,62 @@
+@import url('https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap');
+:root{--ink:#eaf0f6;--muted:#98a7b8;--line:#263547;--panel:#111c29;--accent:#35c8b2}
+body{font-family:Manrope, sans-serif;background:#09131d;color:var(--ink)}
+button{font-family:inherit}
+.mode-gate{background:radial-gradient(ellipse at 80% 0%,#174c5550,transparent 35%),linear-gradient(145deg,#0a1722,#0a111b 65%,#101b29)!important;grid-template-columns:228px minmax(0,1fr);grid-template-rows:78px minmax(0,1fr)!important}
+.dash-top{grid-column:1/-1;display:grid;grid-template-columns:260px minmax(160px,540px) 1fr;gap:24px;padding:0 34px;background:#0c1824f5;border-bottom:1px solid #24394a;box-shadow:none}
+.dash-brand{gap:13px}.dash-logo{width:43px;height:43px;display:grid;place-items:center;border:1px solid #3c9f9a;border-radius:12px;background:linear-gradient(145deg,#1a4e54,#15303d);font:800 15px 'Plus Jakarta Sans';color:#a9fff0;letter-spacing:-1px}
+.dash-brand b{font:800 16px 'Plus Jakarta Sans';letter-spacing:.2px;color:#f3f7fa}.dash-brand em{color:#5ed9c4}.dash-brand small{color:#91a7b8;font-size:9px;letter-spacing:2px}
+.dash-search{border:1px solid #2b4355;background:#101f2c;border-radius:11px;color:#8fb6c1;height:42px}.dash-search input{font:500 12px Manrope}.dash-search input::placeholder{color:#73889b}
+.dash-status{color:#6ed5bd}.dash-avatar{border:1px solid #3a6472;background:#173b46;color:#c7fff3;box-shadow:none;font-size:10px}
+.dash-sidebar{background:#0c1824;border-right:1px solid #24394a;padding:24px 15px;gap:9px}
+.dash-side-label{padding:0 11px 10px;color:#71899b;font-size:9px;font-weight:800;letter-spacing:1.8px}
+.dash-nav{min-height:45px;border-radius:9px;color:#b4c3d0;font-size:12px}
+.dash-nav.active,.dash-nav:hover{color:#dffff8;border-color:#2c6b69;background:#173b40;box-shadow:none}
+.dash-side-note{margin-top:auto;padding:15px 13px;border:1px solid #294453;border-radius:12px;background:#102331}
+.dash-side-note b{font-size:11px;color:#c8f5eb}.dash-side-note p{font-size:10px;line-height:1.6;color:#90a5b4;margin:7px 0 0}
+.dash-main{padding:32px clamp(22px,4vw,58px) 22px;scrollbar-color:#315568 #0b1822}
+.dash-hero{min-height:225px;padding:34px 38px;border:1px solid #2a5b64;border-radius:18px;background:linear-gradient(110deg,#15343d 0%,#16313d 46%,#152535 100%);box-shadow:0 16px 45px #0003}
+.dash-hero:after{background:radial-gradient(ellipse at 78% 40%,#52d4c222,transparent 35%),linear-gradient(90deg,transparent 50%,#09131d22)}
+.dash-eyebrow{color:#7ce0d0;font-size:9px;letter-spacing:2px}
+.dash-hero h1{font:800 clamp(28px,3vw,42px) 'Plus Jakarta Sans';letter-spacing:-1.5px;margin:13px 0 9px}.dash-hero h1 i{color:#7be2d0}
+.dash-hero p{max-width:530px;color:#c0d1d9;font-size:12px;line-height:1.75;margin-bottom:22px}
+.dash-primary{border:1px solid #69d8c4;border-radius:9px;background:#39bda9;color:#06221f;box-shadow:none;padding:13px 19px;font-size:12px}
+.dash-primary:hover{background:#6dddc9}
+.dash-hero-art{width:31%;height:160px}.dash-glow{width:210px;height:170px;background:#37cbb033;filter:blur(35px)}
+.dash-edit-art{position:relative;width:210px;height:145px;display:flex;align-items:center;justify-content:center;gap:9px;transform:rotate(-7deg)}
+.art-frame{display:grid;place-items:center;width:58px;height:82px;border:1px solid #76cbbd;border-radius:11px;background:linear-gradient(150deg,#234f5b,#122c3c);color:#d8fff5;font-size:22px;box-shadow:0 12px 28px #0005}
+.art-frame-one{transform:translateY(15px) rotate(-9deg)}.art-frame-two{height:104px;transform:translateY(-5px);background:linear-gradient(150deg,#365b66,#1b3646)}.art-frame-three{transform:translateY(12px) rotate(9deg)}
+.art-wave{position:absolute;left:18px;right:18px;bottom:8px;height:3px;border-radius:4px;background:linear-gradient(90deg,transparent,#4dd4c1,transparent);box-shadow:0 0 18px #4dd4c1}
+.dash-art-caption{bottom:-2px;color:#9acdc6;font-size:8px;letter-spacing:2px}
+.dash-section{margin-top:27px}.dash-section-head{margin-bottom:15px}.dash-section-head h2{font:800 17px 'Plus Jakarta Sans';color:#edf5f8}.dash-section-head p{font-size:11px;color:#9cafbd}
+.dash-section-tag{border:1px solid #315a64;color:#9be5d8;background:#102831}
+.dash-studio-grid{gap:16px}.dash-studio-card{min-height:190px;padding:20px 21px;border:1px solid #2b4857;border-radius:14px;gap:9px;transition:transform .2s,border-color .2s,background .2s}
+.dash-studio-card:hover{transform:translateY(-2px);border-color:#57cbbb;box-shadow:0 12px 28px #0003}
+.dash-video-card{background:linear-gradient(135deg,#142f3b,#122331)}.dash-image-card{background:linear-gradient(135deg,#1b2d40,#172333)}
+.dash-card-icon{width:39px;height:39px;border:1px solid #397a7b;border-radius:10px;background:#1a4549;color:#a9f7e8;font-size:18px}
+.dash-card-label{color:#83cfc3;font-size:8px;letter-spacing:1.5px}.dash-studio-card>b{font:800 19px 'Plus Jakarta Sans'}.dash-studio-card>small{font-size:10px;line-height:1.7;color:#aebfca}
+.dash-card-cta{color:#8be3d4;font-size:11px;padding-top:11px;border-top:1px solid #ffffff14}
+.dash-quick-grid{gap:12px}.dash-quick{min-height:112px;padding:15px;border:1px solid #263e50;border-radius:11px;background:#101f2d;gap:7px}
+.dash-quick:hover{border-color:#4cb9ad;background:#142d36}.dash-quick>span{color:#73d9c8}.dash-quick>b{font-size:11px}.dash-quick>small{font-size:9px;color:#91a6b5}
+.dash-footer{border-color:#263b4b;color:#8097a7;font-size:9px}
+.topbar{height:76px;background:#0c1824;border-color:#263849;padding:0 24px;gap:15px}
+.brand{min-width:220px;gap:11px}.brandmark{width:40px;height:40px;border-radius:10px;background:linear-gradient(145deg,#1b5559,#183443);border:1px solid #3c8d88;color:#c6fff3;font:800 12px Manrope}
+.brand b,.brand strong{font:800 12px 'Plus Jakarta Sans';color:#e9f5f5}.brand strong{color:#6bd9c6}.brand small{font-size:8px;letter-spacing:1.7px;color:#829baa}
+.page-dock{display:flex;align-items:center;justify-content:center;gap:4px;flex:1;min-width:0}
+.page-tab{border:1px solid transparent;border-radius:8px;background:transparent;color:#a7bac6;padding:10px 12px;font:700 10px Manrope;white-space:nowrap}
+.page-tab:hover,.page-tab.active{background:#17383d;border-color:#326c68;color:#b9fff0}
+.top-actions{gap:7px}.top-actions .btn{border-radius:8px;padding:10px 12px;font-size:10px}.top-actions .primary{background:#35b9a7;color:#06211f;border:0}
+.app{background:#0a141e}.left-panel,.timeline-panel,.inspector{background:#101e2b;border-color:#263b4b}
+.workspace{background:#0c1823}.media-panel,.preview-panel,.inspector{border-color:#273b4b}
+.section-head h2,.timeline-top h2{font-family:'Plus Jakarta Sans';font-size:14px}
+.dropzone{border-color:#3a6470;background:#122632}.dropzone:hover{border-color:#55cdbb;background:#17343a}
+.tool.active,.tool:hover{background:#173b40;color:#9cf2e2}
+.stage{border-color:#304858;background:#050a10}
+.round{background:#1c4448;color:#b6fff0}
+.clip{background:linear-gradient(110deg,#1b7773,#329c91);border-color:#62d6c6}
+.clip.audio{background:linear-gradient(110deg,#315f91,#4c8fbe);border-color:#80bce7}
+.studio-banner{border-color:#2e5b60;background:linear-gradient(135deg,#173a3c,#172b3a)}
+.studio-tabs button.active{background:#1b5753}
+.btn{border-radius:8px}
+@media(max-width:1000px){.mode-gate{grid-template-columns:180px minmax(0,1fr)}.dash-top{grid-template-columns:220px minmax(120px,1fr) auto;padding:0 18px;gap:12px}.topbar{height:auto;min-height:70px;flex-wrap:wrap;padding:10px 14px}.brand{min-width:170px}.page-dock{order:3;flex-basis:100%;overflow-x:auto;justify-content:flex-start}.top-actions{margin-left:auto}}
+@media(max-width:620px){.mode-gate{grid-template-columns:1fr;grid-template-rows:62px auto minmax(0,1fr)}.dash-top{grid-template-columns:1fr auto;padding:0 12px}.dash-brand b{font-size:13px}.dash-logo{width:36px;height:36px}.dash-search{display:none}.dash-sidebar{grid-column:1;grid-row:2;flex-direction:row;overflow:auto;padding:6px;border-right:0;border-bottom:1px solid #29404e}.dash-side-label,.dash-side-note{display:none}.dash-main{grid-column:1;grid-row:3;padding:14px}.dash-hero{padding:20px;min-height:180px}.dash-hero-art{width:28%}.dash-edit-art{transform:scale(.75) rotate(-7deg)}.dash-studio-grid{grid-template-columns:1fr}.dash-studio-card{min-height:160px}.dash-quick-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.dash-footer-right{display:none}.topbar{gap:8px}.brand{min-width:0}.top-actions .btn{padding:8px 9px}.page-tab{padding:8px 10px}}
