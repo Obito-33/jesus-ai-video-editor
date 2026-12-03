@@ -1,0 +1,115 @@
+/* Layout collision fix: explicit non-overlapping header and editor grid */
+body:has(#videoApp:not([hidden])){overflow-x:hidden!important}
+body:has(#videoApp:not([hidden]))>.topbar{
+ position:relative!important;z-index:100!important;
+ display:grid!important;
+ grid-template-columns:minmax(190px,230px) minmax(0,1fr) auto!important;
+ grid-template-rows:minmax(58px,auto)!important;
+ align-items:center!important;gap:8px 14px!important;
+ width:100%!important;height:auto!important;min-height:68px!important;
+ padding:8px 14px!important;overflow:visible!important;
+}
+body:has(#videoApp:not([hidden]))>.topbar>.brand{grid-column:1!important;grid-row:1!important;min-width:0!important;white-space:nowrap!important}
+body:has(#videoApp:not([hidden]))>.topbar>.project{display:none!important}
+body:has(#videoApp:not([hidden]))>.topbar>.page-dock{
+ grid-column:2!important;grid-row:1!important;display:flex!important;
+ align-items:center!important;justify-content:center!important;flex-wrap:wrap!important;
+ min-width:0!important;width:100%!important;gap:4px!important;overflow:visible!important
+}
+body:has(#videoApp:not([hidden]))>.topbar .page-tab{
+ flex:0 0 auto!important;min-width:0!important;padding:8px 9px!important;
+ white-space:nowrap!important;font-size:9px!important;line-height:1.2!important
+}
+body:has(#videoApp:not([hidden]))>.topbar>.top-actions{
+ grid-column:3!important;grid-row:1!important;display:flex!important;
+ align-items:center!important;justify-content:flex-end!important;flex-wrap:nowrap!important;
+ min-width:0!important;gap:6px!important
+}
+body:has(#videoApp:not([hidden]))>.topbar>.top-actions .btn{
+ flex:0 0 auto!important;min-width:max-content!important;padding:8px 10px!important;
+ white-space:nowrap!important;font-size:10px!important
+}
+/* Editor grid: media | preview | inspector are three separate columns */
+body:has(#videoApp:not([hidden])) #videoApp.app{
+ display:grid!important;
+ grid-template-columns:86px minmax(0,1fr)!important;
+ grid-template-rows:minmax(260px,1fr) 218px!important;
+ height:calc(100dvh - 76px)!important;min-height:560px!important;
+ gap:0!important;overflow:hidden!important
+}
+body:has(#videoApp:not([hidden])) #videoApp>.left-panel{
+ grid-column:1!important;grid-row:1/3!important;min-width:0!important;min-height:0!important
+}
+body:has(#videoApp:not([hidden])) #videoApp>.workspace{
+ grid-column:2!important;grid-row:1!important;
+ display:grid!important;
+ grid-template-columns:minmax(220px,270px) minmax(260px,1fr) minmax(220px,270px)!important;
+ grid-template-rows:minmax(0,1fr)!important;
+ width:100%!important;min-width:0!important;min-height:0!important;
+ height:100%!important;overflow:hidden!important
+}
+body:has(#videoApp:not([hidden])) #videoApp .media-panel{
+ grid-column:1!important;grid-row:1!important;
+ width:auto!important;min-width:0!important;min-height:0!important;
+ height:100%!important;overflow:auto!important;position:relative!important
+}
+body:has(#videoApp:not([hidden])) #videoApp .preview-panel{
+ grid-column:2!important;grid-row:1!important;
+ width:auto!important;min-width:0!important;min-height:0!important;
+ height:100%!important;overflow:hidden!important;position:relative!important;
+ display:flex!important;flex-direction:column!important
+}
+body:has(#videoApp:not([hidden])) #videoApp .inspector{
+ grid-column:3!important;grid-row:1!important;
+ width:auto!important;min-width:0!important;min-height:0!important;
+ height:100%!important;overflow:auto!important;position:relative!important
+}
+body:has(#videoApp:not([hidden])) #videoApp .stage{width:100%!important;min-width:0!important;max-width:100%!important}
+body:has(#videoApp:not([hidden])) #videoApp .timeline-panel{
+ grid-column:2!important;grid-row:2!important;
+ width:100%!important;min-width:0!important;min-height:0!important;
+ height:218px!important;overflow:auto!important;position:relative!important;z-index:1!important
+}
+body:has(#videoApp:not([hidden])) #videoApp .tracks{min-width:540px!important}
+@media(max-width:1180px){
+ body:has(#videoApp:not([hidden]))>.topbar{
+  grid-template-columns:minmax(170px,200px) minmax(0,1fr)!important;
+  grid-template-rows:auto auto!important;gap:6px 10px!important
+ }
+ body:has(#videoApp:not([hidden]))>.topbar>.brand{grid-column:1!important;grid-row:1!important}
+ body:has(#videoApp:not([hidden]))>.topbar>.top-actions{grid-column:2!important;grid-row:1!important}
+ body:has(#videoApp:not([hidden]))>.topbar>.page-dock{grid-column:1/-1!important;grid-row:2!important;justify-content:flex-start!important}
+ body:has(#videoApp:not([hidden])) #videoApp.app{height:calc(100dvh - 112px)!important}
+ body:has(#videoApp:not([hidden])) #videoApp>.workspace{
+  grid-template-columns:minmax(190px,230px) minmax(240px,1fr) minmax(190px,220px)!important
+ }
+}
+@media(max-width:760px){
+ body:has(#videoApp:not([hidden]))>.topbar{
+  grid-template-columns:minmax(0,1fr) auto!important;grid-template-rows:auto auto!important;
+  padding:8px!important
+ }
+ body:has(#videoApp:not([hidden]))>.topbar>.brand{grid-column:1!important;grid-row:1!important}
+ body:has(#videoApp:not([hidden]))>.topbar>.top-actions{grid-column:2!important;grid-row:1!important}
+ body:has(#videoApp:not([hidden]))>.topbar>.top-actions .btn{padding:7px!important;font-size:9px!important}
+ body:has(#videoApp:not([hidden]))>.topbar>.page-dock{grid-column:1/-1!important;grid-row:2!important;justify-content:flex-start!important;flex-wrap:nowrap!important;overflow-x:auto!important}
+ body:has(#videoApp:not([hidden])) #videoApp.app{
+  height:auto!important;min-height:0!important;overflow:visible!important;
+  grid-template-columns:1fr!important;grid-template-rows:auto minmax(760px,auto) 218px!important
+ }
+ body:has(#videoApp:not([hidden])) #videoApp>.left-panel{
+  grid-column:1!important;grid-row:1!important;flex-direction:row!important;flex-wrap:wrap!important;
+  width:100%!important;height:auto!important
+ }
+ body:has(#videoApp:not([hidden])) #videoApp>.workspace{
+  grid-column:1!important;grid-row:2!important;height:auto!important;overflow:visible!important;
+  grid-template-columns:minmax(0,1fr)!important;
+  grid-template-rows:150px minmax(350px,auto) minmax(190px,auto)!important
+ }
+ body:has(#videoApp:not([hidden])) #videoApp .media-panel{grid-column:1!important;grid-row:1!important;height:150px!important}
+ body:has(#videoApp:not([hidden])) #videoApp .preview-panel{grid-column:1!important;grid-row:2!important;height:350px!important}
+ body:has(#videoApp:not([hidden])) #videoApp .inspector{grid-column:1!important;grid-row:3!important;height:auto!important}
+ body:has(#videoApp:not([hidden])) #videoApp .timeline-panel{
+  grid-column:1!important;grid-row:3!important;height:218px!important
+ }
+}
