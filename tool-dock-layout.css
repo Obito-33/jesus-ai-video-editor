@@ -1,0 +1,30 @@
+/* Full-width horizontal tool dock: no floating right inspector */
+body:has(#videoApp:not([hidden])) .app{grid-template-rows:minmax(360px,1fr) 258px!important}
+body:has(#videoApp:not([hidden])) .workspace{grid-template-columns:minmax(210px,260px) minmax(0,1fr)!important;grid-template-rows:minmax(0,1fr) auto!important;grid-template-areas:"media preview" "dock dock"!important}
+body:has(#videoApp:not([hidden])) .media-panel{grid-area:media!important;min-height:0!important;overflow:auto!important}
+body:has(#videoApp:not([hidden])) .preview-panel{grid-area:preview!important;min-width:0!important;min-height:0!important;overflow:auto!important}
+body:has(#videoApp:not([hidden])) .inspector{grid-area:dock!important;min-width:0!important;max-height:190px!important;min-height:112px!important;overflow:hidden!important;border:0!important;border-top:1px solid #36516b!important;padding:8px 14px!important;background:linear-gradient(90deg,#14263a,#101d2d)!important}
+body:has(#videoApp:not([hidden])) .inspector>.section-head{display:none!important}
+body:has(#videoApp:not([hidden])) .inspector-content{display:flex!important;flex-direction:row!important;align-items:center!important;gap:12px!important;min-height:0!important;height:100%!important;overflow-x:auto!important;overflow-y:hidden!important;white-space:nowrap!important;padding:2px 0 8px!important}
+body:has(#videoApp:not([hidden])) .inspector-content>.studio-banner{display:none!important}
+body:has(#videoApp:not([hidden])) #studioBody{display:flex!important;align-items:center!important;gap:12px!important;min-width:max-content!important;min-height:0!important}
+body:has(#videoApp:not([hidden])) #studioBody>.control-group{display:flex!important;align-items:center!important;gap:10px!important;flex:0 0 auto!important;width:auto!important;min-width:max-content!important;padding:7px 12px!important;border:1px solid #2d4964!important;border-radius:9px!important;background:#14283e!important}
+body:has(#videoApp:not([hidden])) #studioBody .control-group label{white-space:nowrap!important;margin:0!important}
+body:has(#videoApp:not([hidden])) #studioBody .effect-grid,
+body:has(#videoApp:not([hidden])) #studioBody .filter-grid,
+body:has(#videoApp:not([hidden])) #studioBody .transition-grid,
+body:has(#videoApp:not([hidden])) #studioBody .audio-effect-grid{display:flex!important;flex-direction:row!important;flex-wrap:nowrap!important;gap:8px!important;overflow-x:auto!important;max-width:min(70vw,900px)!important}
+body:has(#videoApp:not([hidden])) #studioBody .effect-chip,
+body:has(#videoApp:not([hidden])) #studioBody .filter-chip{flex:0 0 auto!important;min-width:94px!important;white-space:nowrap!important}
+body:has(#videoApp:not([hidden])) #studioBody .studio-note{display:none!important}
+body:has(#videoApp:not([hidden])) #studioBody input[type=range]{width:130px!important}
+body:has(#videoApp:not([hidden])) #studioBody input[type=text]{min-width:180px!important}
+body:has(#videoApp:not([hidden])) #studioBody select{min-width:130px!important}
+@media(max-width:900px){
+ body:has(#videoApp:not([hidden])) .app{grid-template-rows:auto auto!important}
+ body:has(#videoApp:not([hidden])) .workspace{grid-template-columns:1fr!important;grid-template-rows:auto auto auto!important;grid-template-areas:"media" "preview" "dock"!important}
+ body:has(#videoApp:not([hidden])) .inspector{max-height:170px!important;min-height:100px!important}
+ body:has(#videoApp:not([hidden])) #studioBody .effect-grid,
+ body:has(#videoApp:not([hidden])) #studioBody .filter-grid,
+ body:has(#videoApp:not([hidden])) #studioBody .transition-grid{max-width:82vw!important}
+}
