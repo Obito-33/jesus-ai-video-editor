@@ -44,7 +44,7 @@
  document.querySelectorAll('.image-tool').forEach(b=>b.addEventListener('click',()=>{if(active<0){toast('Import an image first.');return;}controls(b.dataset.imageTab);}));
  $('imageImport').onclick=$('imageImportEmpty').onclick=()=>picker.click();picker.onchange=ev=>{importFiles(ev.target.files);picker.value='';};
  $('imageReset').onclick=()=>{if(active<0)return;reset();draw();controls('adjust');};
- $('imageExport').onclick=()=>{if(active<0){toast('Import an image first.');return;}canvas.toBlob(blob=>{if(!blob)return;let u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download='jesus-ai-edited-image.png';a.click();setTimeout(()=>URL.revokeObjectURL(u),1000);},'image/png');};
+ $('imageExport').onclick=()=>{if(active<0){toast('Import an image first.');return;}canvas.toBlob(blob=>{if(!blob)return;let u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download='tamil-pasanga-vtc-image.png';a.click();setTimeout(()=>URL.revokeObjectURL(u),1000);},'image/png');};
  $('imageCanvasWrap').addEventListener('dragover',e=>e.preventDefault());$('imageCanvasWrap').addEventListener('drop',e=>{e.preventDefault();importFiles(e.dataTransfer.files);});
  $('imageFit').onclick=()=>{canvas.style.maxWidth='100%';canvas.style.maxHeight='100%';};
 })();
