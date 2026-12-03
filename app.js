@@ -1,5 +1,5 @@
 const $=id=>document.getElementById(id), video=$('video'), fileInput=$('fileInput');
-let assets=[], clips=[], audioClips=[], editUndo=[], selectedAsset=-1, selectedClip=-1, selectedAudio=-1, studioMode='video', projectTransition='fade', transitionDuration=1, zoom=1, playing=false, playTimer=null, overlayText='',stickerItems=[];
+let assets=[], clips=[], audioClips=[], editUndo=[], selectedAsset=-1, selectedClip=-1, selectedAudio=-1, studioMode='video', projectTransition='fade', transitionDuration=0.6, zoom=1, playing=false, playTimer=null, overlayText='',stickerItems=[];
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const fmt=s=>{s=Math.max(0,Number(s)||0);return String(Math.floor(s/60)).padStart(2,'0')+':'+String(Math.floor(s%60)).padStart(2,'0')};
 const toast=s=>{let t=$('toast');t.textContent=s;t.classList.add('show');clearTimeout(toast.timer);toast.timer=setTimeout(()=>t.classList.remove('show'),2400)};
@@ -21,10 +21,10 @@ function removeAsset(index){
  if(selectedAsset===index)selectedAsset=-1;else if(selectedAsset>index)selectedAsset--;
  URL.revokeObjectURL(a.url);assets.splice(index,1);renderAssets();renderTimeline();showInspector();toast('Media removed from project.');
 }
-async function setPreviewForClip(i,autoplay=false){
+async function setPreviewForClip(i,autoplay=false,keepPlaying=false){
  const c=clips[i];if(!c)return;
  const a=assets[c.asset];if(!a||!a.type.startsWith('video/')){toast('Select a video clip to preview.');return;}
- clearInterval(playTimer);playing=false;video.pause();selectedClip=i;selectedAsset=c.asset;
+ clearInterval(playTimer);if(!keepPlaying)playing=false;video.pause();selectedClip=i;selectedAsset=c.asset;
  video.style.display='block';$('emptyState').style.display='none';$('previewStatus').textContent='Loading '+a.name+'…';
  try{
    if(video.dataset.assetUrl!==a.url){
@@ -167,7 +167,7 @@ function showStudio(){
   ['adjBright','adjContrast','adjSaturation'].forEach(id=>$(id).oninput=()=>{if(!c)return;video.style.filter='brightness('+$('adjBright').value+'%) contrast('+$('adjContrast').value+'%) saturate('+$('adjSaturation').value+'%)';});
  }else if(studioMode==='transition'){
   body.innerHTML='<div class="control-group"><label>Transition between every clip</label><div class="transition-grid">'+TRANSITIONS.map(([k,v])=>'<button class="effect-chip '+(projectTransition===k?'active':'')+'" data-transition="'+k+'">'+v+'</button>').join('')+'</div></div><div class="control-group"><label>Transition duration (seconds) · <span id="transVal">'+transitionDuration.toFixed(1)+'</span>s</label><input id="transDuration" type="number" min="0.05" step="0.05" value="'+transitionDuration+'"></div><p class="studio-note">Applied between adjacent clips during MP4 export. No arbitrary 2-second limit: duration is constrained by the actual length of the neighboring clips.</p>';
-  document.querySelectorAll('[data-transition]').forEach(b=>b.onclick=()=>{projectTransition=b.dataset.transition;showStudio();});$('transDuration').oninput=e=>{transitionDuration=Math.max(0.05,Math.min(30,Number(e.target.value)||0.5));$('transVal').textContent=transitionDuration.toFixed(1);};
+  document.querySelectorAll('[data-transition]').forEach(b=>b.onclick=()=>{projectTransition=b.dataset.transition;showStudio();});$('transDuration').oninput=e=>{transitionDuration=Math.max(0.1,Math.min(1.5,Number(e.target.value)||0.6));$('transVal').textContent=transitionDuration.toFixed(1);};
  }else if(studioMode==='audio'){
   body.innerHTML='<p class="studio-note">Choose an audio clip on the AUDIO 1 timeline track to open its sound controls. Import music or voice recordings from Media.</p>';
  }else if(studioMode==='filters'){
@@ -188,7 +188,7 @@ async function playTimeline(){
  let idx=Math.max(0,selectedClip);
  playing=true;$('playBtn').textContent='Ⅱ';
  while(idx<clips.length&&playing){
-  await setPreviewForClip(idx,false);
+  await setPreviewForClip(idx,false,true);
   if(!playing)break;
   const c=clips[idx];
   try{await video.play();}catch(err){playing=false;toast('Playback blocked or video format unsupported. Try MP4 (H.264).');break;}
@@ -207,13 +207,7 @@ async function playTimeline(){
 $('playBtn').onclick=async()=>{
  if(playing||!video.paused){stopPlayback();return;}
  if(selectedClip<0){toast('Select a video clip on the timeline first.');return;}
- const c=clips[selectedClip];if(!c)return;
- if(video.dataset.assetUrl!==assets[c.asset]?.url||video.readyState<2){await setPreviewForClip(selectedClip,false);}
- if(!video.paused&&playing)return;
- if(video.currentTime<c.start||video.currentTime>=c.end-.04)video.currentTime=c.start;
- playing=true;
- try{await video.play();$('playBtn').textContent='Ⅱ';}
- catch(err){playing=false;$('playBtn').textContent='▶';toast('Cannot play this video. Use MP4 (H.264) or check the file.');}
+ playTimeline();
 };
 video.onplay=()=>{$('playBtn').textContent='Ⅱ';};
 video.onpause=()=>{if(!playing)$('playBtn').textContent='▶';};
@@ -259,7 +253,7 @@ $('exportBtn').onclick=async()=>{
   for(let i=0;i<clips.length;i++){
    const c=clips[i],a=assets[c.asset],ext=(a.file.name.split('.').pop()||'mp4').replace(/[^a-z0-9]/gi,'').toLowerCase();
    const name='video_'+i+'.'+ext;await ff.writeFile(name,new Uint8Array(await a.file.arrayBuffer()));names.push(name);
-   const fx=EFFECTS[c.effect||'none']?.ff((c.intensity??75)/100)||'',filterFx=FILTER_PRESETS[c.filter||'natural']?.ff||'',visualFx=[fx,filterFx].filter(Boolean).join(',');filters.push('['+i+':v]trim=start='+c.start.toFixed(3)+':end='+c.end.toFixed(3)+',setpts=PTS-STARTPTS'+(visualFx?','+visualFx:'')+',scale=1280:720:force_original_aspect_ratio=decrease,pad=1280:720:(ow-iw)/2:(oh-ih)/2,setsar=1,fps=30,settb=AVTB,format=yuv420p[v'+i+']');labels.push('[v'+i+']');
+   const fx=EFFECTS[c.effect||'none']?.ff((c.intensity??75)/100)||'',filterFx=FILTER_PRESETS[c.filter||'natural']?.ff||'',visualFx=[fx,filterFx].filter(Boolean).join(',');filters.push('['+i+':v]trim=start='+c.start.toFixed(3)+':end='+c.end.toFixed(3)+',setpts=PTS-STARTPTS'+(visualFx?','+visualFx:'')+',scale=1280:720:force_original_aspect_ratio=decrease,pad=1280:720:(ow-iw)/2:(oh-ih)/2,setsar=1,fps=30,settb=1/30,format=yuv420p[v'+i+']');labels.push('[v'+i+']');
    inputs.push('-i',name);
   }
   let outputDuration=clips[0].end-clips[0].start;
@@ -268,7 +262,7 @@ $('exportBtn').onclick=async()=>{
    let accumulated=outputDuration,prev=labels[0];
    for(let i=1;i<clips.length;i++){
     const previousLength=clips[i-1].end-clips[i-1].start,currentLength=clips[i].end-clips[i].start;
-    const requested=Math.max(0.05,Number(transitionDuration)||0.5),dur=Math.min(requested,previousLength-0.05,currentLength-0.05);
+    const requested=Math.max(0.1,Math.min(1.5,Number(transitionDuration)||0.6)),dur=Math.min(requested,previousLength-0.05,currentLength-0.05);
     if(dur<=0)throw new Error('Clip '+(i+1)+' is too short for a transition. Trim less or choose a shorter transition.');
     const next='[vx'+i+']',off=Math.max(0,accumulated-dur);
     filters.push(prev+labels[i]+'xfade=transition='+projectTransition+':duration='+dur.toFixed(3)+':offset='+off.toFixed(3)+next);
