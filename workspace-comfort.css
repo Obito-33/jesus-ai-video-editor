@@ -1,0 +1,105 @@
+/* TAMIL PASANGA VTC — spacious, user-friendly video workspace */
+:root{--vtc-bg:#0b0e16;--vtc-panel:#121826;--vtc-panel2:#171f30;--vtc-border:#283247;--vtc-accent:#9278ff}
+html,body{min-height:100%;overflow-x:hidden}
+body:has(#videoApp:not([hidden])){background:#0b0e16}
+.topbar{height:72px;padding:0 26px;gap:22px;position:relative;z-index:5}
+.brand{flex:0 0 auto;min-width:225px}
+.brandmark{width:42px;height:42px;border-radius:13px;font-size:15px}
+.brand b,.brand strong{font-size:13px}
+.brand small{font-size:9px;letter-spacing:1.6px}
+.project{font-size:12px;white-space:nowrap}
+.page-dock{display:flex;align-items:center;justify-content:center;gap:5px;flex:1;min-width:0}
+.page-tab{padding:9px 13px;border-radius:9px;font-size:11px}
+.top-actions{flex:0 0 auto;gap:8px}
+.app{height:calc(100vh - 72px);min-height:760px;grid-template-columns:minmax(0,1fr);grid-template-rows:76px minmax(420px,1fr) 255px;gap:0;background:#0b0e16}
+.left-panel{grid-column:1;grid-row:1;display:flex;flex-direction:row;align-items:center;justify-content:flex-start;gap:8px;padding:10px 22px;background:#101624;border-right:0;border-bottom:1px solid var(--vtc-border);overflow-x:auto;overflow-y:hidden;white-space:nowrap}
+.panel-title{margin:0 10px 0 0;padding-right:18px;border-right:1px solid var(--vtc-border);font-size:10px}
+.tool-group-label{padding:0 5px;margin-left:12px;font-size:9px}
+.tool{min-width:76px;min-height:50px;padding:7px 10px;flex-direction:row;justify-content:center;gap:8px;border:1px solid transparent;border-radius:11px;font-size:17px}
+.tool span{font-size:11px;font-weight:600}
+.tool.active{background:#25213d;border-color:#493c75;color:#c7baff}
+.tool:hover{background:#1d2638}
+.storage{display:none}
+.workspace{grid-column:1;grid-row:2;grid-template-columns:minmax(230px,275px) minmax(360px,1fr) minmax(250px,300px);min-height:0;overflow:hidden}
+.media-panel,.preview-panel,.inspector{padding:22px 20px;border-right:1px solid var(--vtc-border);min-height:0;overflow:auto}
+.section-head{margin-bottom:19px;min-height:42px}
+.section-head h2,.timeline-top h2{font-size:15px;letter-spacing:-.2px}
+.section-head p{font-size:11px;line-height:1.5;margin-top:5px}
+.dropzone{height:164px;min-height:164px;border:1px dashed #56617a;border-radius:15px;gap:10px;background:linear-gradient(145deg,#1a2234,#131a28);transition:.2s}
+.dropzone:hover{border-color:#9a86ff;background:#211d37}
+.upload-icon{font-size:28px}
+.dropzone b{font-size:13px}
+.dropzone span{font-size:11px}
+.dropzone small{font-size:10px}
+.asset-list{grid-template-columns:1fr;gap:10px;margin-top:16px}
+.asset{display:grid;grid-template-columns:58px minmax(0,1fr) auto;grid-template-rows:auto auto;align-items:center;column-gap:10px;padding:10px;border-radius:11px;background:#171f2e}
+.asset-thumb{grid-column:1;grid-row:1/3;height:48px;width:58px;margin:0;border-radius:8px}
+.asset-name{grid-column:2;grid-row:1;font-size:11px;font-weight:600;min-width:0}
+.asset-type{grid-column:2;grid-row:2;font-size:10px}
+.asset-add{grid-column:3;grid-row:1/3;max-width:105px;white-space:normal;padding:8px 9px;border-radius:8px;font-size:10px}
+.asset-remove{z-index:2}
+.preview-panel{padding:22px 24px;display:flex;gap:14px}
+.preview-head{flex:0 0 auto}
+.ratio-wrap{font-size:11px}
+.ratio-wrap select{padding:8px 10px}
+.stage{flex:1;min-height:250px;border-radius:14px;border:1px solid #303a50;background:#05070c;box-shadow:0 14px 36px #0005}
+.empty-state h3{font-size:17px}
+.empty-state p{font-size:12px;margin-top:7px}
+.play-large{width:54px;height:54px;font-size:20px}
+.transport{height:46px;flex:0 0 46px;gap:13px;font-size:11px}
+.round{width:34px;height:34px}
+.inspector{padding:22px 20px;background:#101624;border-right:0}
+.inspector-content{gap:17px}
+.inspector-empty{font-size:12px;padding:28px 10px}
+.control-group{gap:9px}
+.control-group label{font-size:11px}
+.control-group input[type=text],.control-group input[type=number],.control-group select{padding:10px;border-radius:8px;font-size:12px}
+.control-group input[type=range]{height:22px}
+.timeline-panel{grid-column:1;grid-row:3;height:255px;padding:16px 24px;background:#101624;border-top:1px solid var(--vtc-border);overflow:auto}
+.timeline-top{margin-bottom:12px}
+.timeline-hint{font-size:11px;display:block;margin-top:5px}
+.timeline-actions .btn{padding:8px 11px;font-size:11px}
+.ruler{height:23px;margin-left:100px;font-size:10px}
+.tracks{grid-template-columns:100px 1fr;height:150px}
+.track-labels{font-size:10px}
+.track{height:50px}
+.clip{height:39px;top:5px;border-radius:7px;font-size:10px}
+.track-placeholder{font-size:11px;padding:18px}
+.timeline-footer{font-size:10px;padding-top:8px}
+.studio-banner{padding:13px 14px;border-radius:11px}
+.studio-banner b{font-size:12px}
+.studio-banner small{font-size:10px}
+.studio-tabs{gap:6px;flex-wrap:wrap}
+.studio-tabs button,.effect-chip,.filter-chip{padding:9px 11px;border-radius:9px;font-size:10px}
+.studio-note{font-size:11px;line-height:1.65}
+@media(max-width:1180px){
+ .topbar{padding:0 14px;gap:10px}.brand{min-width:190px}.project{display:none}
+ .workspace{grid-template-columns:minmax(205px,235px) minmax(300px,1fr) minmax(220px,250px)}
+ .media-panel,.preview-panel,.inspector{padding:16px 14px}
+ .tool{min-width:68px}
+}
+@media(max-width:850px){
+ .topbar{height:auto;min-height:68px;flex-wrap:wrap;padding:10px 14px}
+ .brand{min-width:0}.page-dock{order:3;flex-basis:100%;overflow-x:auto;justify-content:flex-start}
+ .top-actions{margin-left:auto}.top-actions .btn{padding:8px}
+ .app{height:auto;min-height:calc(100vh - 110px);grid-template-rows:auto auto 260px}
+ .left-panel{padding:9px 12px;gap:5px}
+ .tool-group-label{display:none}
+ .tool{min-width:68px;flex-direction:column;gap:4px}
+ .workspace{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(420px,65vh) auto;overflow:visible}
+ .media-panel{border-right:0;border-bottom:1px solid var(--vtc-border)}
+ .asset-list{grid-template-columns:repeat(auto-fill,minmax(200px,1fr))}
+ .preview-panel{border-right:0;border-bottom:1px solid var(--vtc-border)}
+ .inspector{min-height:230px}
+ .timeline-panel{height:260px}
+}
+@media(max-width:520px){
+ .brand strong{display:block}.top-actions #newProject{display:none}
+ .page-tab{padding:8px 10px}
+ .left-panel{overflow-x:auto}
+ .workspace{grid-template-rows:auto minmax(320px,55vh) auto}
+ .media-panel,.preview-panel,.inspector{padding:14px}
+ .timeline-panel{padding:13px 12px}
+ .timeline-top{align-items:flex-start;gap:8px;flex-direction:column}
+ .ruler{margin-left:76px}.tracks{grid-template-columns:76px 1fr}
+}
