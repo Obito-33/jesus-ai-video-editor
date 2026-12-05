@@ -268,8 +268,20 @@ async function getFFmpeg(){
   const ff=new FFmpeg();
   ff.on('log',({message})=>{if(message){window.JESUS_LAST_FFMPEG_LOG=message;if(/frame=/.test(message))$('exportBtn').textContent='Rendering…';}});
   ff.on('progress',({progress})=>{$('exportBtn').textContent='Rendering '+Math.max(0,Math.min(99,Math.round(progress*100)))+'%';});
-  const base='https://cdn.jsdelivr.net/npm/@ffmpeg/core@0.12.6/dist/umd';
-  await ff.load({coreURL:await toBlobURL(base+'/ffmpeg-core.js','text/javascript'),wasmURL:await toBlobURL(base+'/ffmpeg-core.wasm','application/wasm')});
+  const coreBases=[
+   'https://cdn.jsdelivr.net/npm/@ffmpeg/core@0.12.6/dist/umd',
+   'https://unpkg.com/@ffmpeg/core@0.12.6/dist/umd'
+  ];
+  let coreError=null,loaded=false;
+  for(const base of coreBases){
+   try{
+    const coreURL=await toBlobURL(base+'/ffmpeg-core.js','text/javascript');
+    const wasmURL=await toBlobURL(base+'/ffmpeg-core.wasm','application/wasm');
+    await ff.load({coreURL,wasmURL});
+    loaded=true;break;
+   }catch(loadError){coreError=loadError;console.warn('FFmpeg core load failed from '+base,loadError);}
+  }
+  if(!loaded)throw new Error('Could not load the video export engine from either CDN. Check your internet connection, ad blocker, firewall or browser permissions. '+(coreError?.message||''));
   ffmpegInstance=ff;return ff;
  })();
  try{return await ffmpegLoading;}catch(err){ffmpegLoading=null;throw err;}
