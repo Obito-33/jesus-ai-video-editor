@@ -310,7 +310,7 @@ $('exportBtn').onclick=async()=>{
     const filterOn=(c.filter||'natural')!=='natural'&&mid>=(c.filterFrom??0)&&mid<=(c.filterTo??clipDuration);
     const activeFx=[effectOn?fx:'',filterOn?filterFx:''].filter(Boolean).join(',');
     const seg='[v'+i+'part'+j+']';segmentLabels.push(seg);
-    filters.push(splitLabels[j]+'trim=start='+from.toFixed(3)+':end='+to.toFixed(3)+',setpts=PTS-STARTPTS'+(activeFx?','+activeFx:'')+',scale=1280:720:force_original_aspect_ratio=decrease,pad=1280:720:(ow-iw)/2:(oh-ih)/2,setsar=1,fps=30,settb=1/30,format=yuv420p'+seg);
+    filters.push(splitLabels[j]+'trim=start='+from.toFixed(3)+':end='+to.toFixed(3)+',setpts=PTS-STARTPTS'+(activeFx?','+activeFx:'')+',__EXPORT_SCALE__,setsar=1,fps=30,settb=1/30,format=yuv420p'+seg);
    }
    filters.push(segmentLabels.join('')+'concat=n='+segmentCount+':v=1:a=0[v'+i+']');labels.push('[v'+i+']');
    inputs.push('-i',name);
@@ -342,7 +342,8 @@ $('exportBtn').onclick=async()=>{
   const aspect=ratio==='9:16'?9/16:ratio==='4:5'?4/5:ratio==='1:1'?1:16/9;
   const w=aspect<1?Math.round(baseH*aspect):baseW,h=aspect<1?baseH:Math.round(baseW/aspect);
   // Apply the selected delivery resolution and frame rate to every video stream.
-  for(let i=0;i<clips.length;i++)filters[i]=filters[i].replace('scale=1280:720:force_original_aspect_ratio=decrease,pad=1280:720:(ow-iw)/2:(oh-ih)/2,setsar=1,fps=30,settb=1/30,format=yuv420p','scale='+w+':'+h+':force_original_aspect_ratio=decrease,pad='+w+':'+h+':(ow-iw)/2:(oh-ih)/2,setsar=1,fps='+fps+',settb=AVTB,format=yuv420p');
+  const exportScale='scale='+w+':'+h+':force_original_aspect_ratio=decrease,pad='+w+':'+h+':(ow-iw)/2:(oh-ih)/2';
+  for(let i=0;i<filters.length;i++)filters[i]=filters[i].replaceAll('__EXPORT_SCALE__',exportScale).replaceAll('fps=30,settb=1/30','fps='+fps+',settb=AVTB');
   if(size==='4k')toast('4K rendering uses substantial memory. Keep clips short if your browser runs out of memory.');
   const args=[...inputs,'-filter_complex',filters.join(';'),'-map','[vout]'];
   if(audioLabels.length)args.push('-map','[aout]');else args.push('-an');
