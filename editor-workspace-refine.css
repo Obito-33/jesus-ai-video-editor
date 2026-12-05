@@ -18,7 +18,7 @@ body:has(#videoApp:not([hidden])) #videoApp>.workspace{
   grid-column:2!important;grid-row:1!important;
   display:grid!important;
   grid-template-columns:minmax(210px, min(25vw, 285px)) minmax(0,1fr)!important;
-  grid-template-rows:minmax(0,1fr) auto!important;
+  grid-template-rows:minmax(0,1fr) minmax(185px,auto)!important;
   grid-template-areas:"media preview" "tools tools"!important;
   width:100%!important;height:100%!important;min-width:0!important;min-height:0!important;
   overflow:hidden!important;gap:0!important;
@@ -38,7 +38,7 @@ body:has(#videoApp:not([hidden])) #videoApp .tool-settings-panel{
   grid-area:tools!important;grid-column:1/-1!important;grid-row:2!important;
   display:none!important;position:relative!important;inset:auto!important;z-index:1!important;
   box-sizing:border-box!important;width:100%!important;min-width:0!important;
-  min-height:0!important;height:auto!important;max-height:clamp(150px,28vh,245px)!important;
+  min-height:0!important;height:auto!important;max-height:clamp(185px,34vh,300px)!important;
   margin:0!important;padding:12px 18px 14px!important;
   overflow-x:hidden!important;overflow-y:auto!important;
   border:0!important;border-top:1px solid #294957!important;border-radius:0!important;
@@ -145,7 +145,7 @@ body:has(#videoApp:not([hidden])) #videoApp .tool-settings-empty{
   body:has(#videoApp:not([hidden])) #videoApp>.workspace{
     grid-template-columns:minmax(180px,230px) minmax(0,1fr)!important;
   }
-  body:has(#videoApp:not([hidden])) #videoApp .tool-settings-panel{max-height:clamp(145px,26vh,220px)!important}
+  body:has(#videoApp:not([hidden])) #videoApp .tool-settings-panel{max-height:clamp(175px,32vh,280px)!important}
 }
 @media(max-width:760px){
   body:has(#videoApp:not([hidden])) #videoApp.app{
@@ -161,7 +161,7 @@ body:has(#videoApp:not([hidden])) #videoApp .tool-settings-empty{
   body:has(#videoApp:not([hidden])) #videoApp>.workspace{
     grid-column:1!important;grid-row:2!important;height:auto!important;min-height:0!important;
     overflow:visible!important;grid-template-columns:minmax(0,1fr)!important;
-    grid-template-rows:150px minmax(320px,auto) auto!important;
+    grid-template-rows:150px minmax(320px,auto) minmax(190px,auto)!important;
     grid-template-areas:"media" "preview" "tools"!important;
   }
   body:has(#videoApp:not([hidden])) #videoApp .media-panel{
@@ -179,5 +179,20 @@ body:has(#videoApp:not([hidden])) #videoApp .tool-settings-empty{
   }
   body:has(#videoApp:not([hidden])) #videoApp .timeline-panel{
     grid-column:1!important;grid-row:3!important;height:230px!important;min-height:230px!important;
+  }
+}
+
+
+/* Keep every tool inspector in normal document flow on all screen sizes. */
+body:has(#videoApp:not([hidden])) #videoApp .tool-settings-panel{
+  float:none!important;inset:auto!important;transform:none!important;
+  contain:layout paint!important;
+}
+body:has(#videoApp:not([hidden])) #videoApp .tool-settings-panel.is-open{
+  visibility:visible!important;opacity:1!important;
+}
+@media(max-width:760px){
+  body:has(#videoApp:not([hidden])) #videoApp .timeline-panel{
+    grid-row:3!important;
   }
 }
