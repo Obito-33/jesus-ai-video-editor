@@ -298,9 +298,21 @@ $('exportBtn').onclick=async()=>{
    const name='video_'+i+'.'+ext;await ff.writeFile(name,new Uint8Array(await a.file.arrayBuffer()));names.push(name);
    const fx=EFFECTS[c.effect||'none']?.ff((c.intensity??75)/100)||'',filterFx=FILTER_PRESETS[c.filter||'natural']?.ff||'';
    const clipDuration=Math.max(.05,c.end-c.start);
-   const withTiming=(chain,from,to)=>chain?chain.split(',').map(part=>part+":enable='between(t,"+Math.max(0,Number(from)||0).toFixed(3)+","+Math.min(clipDuration,Number.isFinite(Number(to))?Number(to):clipDuration).toFixed(3)+")'").join(','):'';
-   const visualFx=[withTiming(fx,c.effectFrom??0,c.effectTo??clipDuration),withTiming(filterFx,c.filterFrom??0,c.filterTo??clipDuration)].filter(Boolean).join(',');
-   filters.push('['+i+':v]trim=start='+c.start.toFixed(3)+':end='+c.end.toFixed(3)+',setpts=PTS-STARTPTS'+(visualFx?','+visualFx:'')+',scale=1280:720:force_original_aspect_ratio=decrease,pad=1280:720:(ow-iw)/2:(oh-ih)/2,setsar=1,fps=30,settb=1/30,format=yuv420p[v'+i+']');labels.push('[v'+i+']');
+   const boundaries=[0,clipDuration];
+   [[c.effectFrom??0,c.effectTo??clipDuration],[c.filterFrom??0,c.filterTo??clipDuration]].forEach(([from,to])=>{[from,to].forEach(v=>{const n=Math.max(0,Math.min(clipDuration,Number(v)||0));if(n>0&&n<clipDuration)boundaries.push(n);});});
+   const cuts=[...new Set(boundaries)].sort((a,b)=>a-b),segmentCount=cuts.length-1;
+   const splitLabels=Array.from({length:segmentCount},(_,j)=>'[v'+i+'s'+j+']');
+   filters.push('['+i+':v]split='+segmentCount+splitLabels.join(''));
+   const segmentLabels=[];
+   for(let j=0;j<segmentCount;j++){
+    const from=cuts[j],to=cuts[j+1],mid=(from+to)/2;
+    const effectOn=(c.effect||'none')!=='none'&&mid>=(c.effectFrom??0)&&mid<=(c.effectTo??clipDuration);
+    const filterOn=(c.filter||'natural')!=='natural'&&mid>=(c.filterFrom??0)&&mid<=(c.filterTo??clipDuration);
+    const activeFx=[effectOn?fx:'',filterOn?filterFx:''].filter(Boolean).join(',');
+    const seg='[v'+i+'part'+j+']';segmentLabels.push(seg);
+    filters.push(splitLabels[j]+'trim=start='+from.toFixed(3)+':end='+to.toFixed(3)+',setpts=PTS-STARTPTS'+(activeFx?','+activeFx:'')+',scale=1280:720:force_original_aspect_ratio=decrease,pad=1280:720:(ow-iw)/2:(oh-ih)/2,setsar=1,fps=30,settb=1/30,format=yuv420p'+seg);
+   }
+   filters.push(segmentLabels.join('')+'concat=n='+segmentCount+':v=1:a=0[v'+i+']');labels.push('[v'+i+']');
    inputs.push('-i',name);
   }
   let outputDuration=clips[0].end-clips[0].start;
