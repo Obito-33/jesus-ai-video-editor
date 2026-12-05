@@ -260,3 +260,63 @@ body:has(#imageStudio:not([hidden])) .image-top-actions .btn.primary{
 @media(max-width:900px){
  #videoApp .workspace{grid-template-columns:1fr!important;grid-template-areas:"media" "preview" "studio"!important}
 }
+
+/* New graphite + teal identity: remove the violet palette throughout both editors. */
+:root{--accent:#20c7b5!important;--accent-strong:#087f78!important;--panel-bg:#151d22!important;--panel-line:#34464d!important}
+body,#modeGate,#videoApp,#imageStudio{background:#0b1115!important;color:#e9f1f2!important}
+#videoApp .left-panel,#videoApp .media-panel,#videoApp .preview-panel,#videoApp .timeline-panel,
+#videoApp .track-labels,#videoApp .track,#videoApp .timeline-ruler,#videoApp .timeline-body,
+#imageStudio .image-topbar,#imageStudio .image-tools,#imageStudio .image-canvas-panel,
+#imageStudio .image-inspector,#imageStudio .image-library{
+ background:#151f24!important;color:#e9f1f2!important;border-color:#34484e!important
+}
+#videoApp .preview-panel{background:radial-gradient(ellipse at center,#1c3438 0%,#101a1f 68%,#0b1115 100%)!important}
+#videoApp .tool,#videoApp .page-tab,#videoApp .effect-chip,#videoApp .filter-chip,
+#videoApp .transition-grid button,#imageStudio .image-tool{
+ background:#1c2a30!important;color:#dce9e9!important;border-color:#40565d!important
+}
+#videoApp .tool.active,#videoApp .page-tab.active,#videoApp .effect-chip.active,
+#videoApp .filter-chip.active,#videoApp .transition-grid button.active,
+#imageStudio .image-tool.active,#videoApp .btn.primary,#imageStudio .btn.primary{
+ background:linear-gradient(130deg,#20c7b5,#087f78)!important;color:#041413!important;border-color:#70eee0!important
+}
+#videoApp input,#videoApp select,#videoApp textarea,#imageStudio input,#imageStudio select,#imageStudio textarea{
+ accent-color:#20c7b5!important;background:#17252a!important;color:#f1f8f8!important;border-color:#45636a!important
+}
+#imageStudio .image-canvas-wrap{background:radial-gradient(ellipse at center,#243c40,#090f12 82%)!important}
+#videoApp .effect-layer{background:#286d66!important;border-color:#20c7b5!important}
+#videoApp .filter-layer{background:#315f72!important;border-color:#65c9e4!important}
+#videoApp .sticker-layer-item{background:#7a6130!important;border-color:#e9c66d!important}
+#videoApp .text-layer-item{background:#315e83!important;border-color:#82bce9!important}
+#videoApp .transition-layer{background:#326b65!important;border-color:#70eee0!important}
+#videoApp .playhead,#videoApp .playhead:before{background:#20c7b5!important;border-color:#20c7b5!important}
+#videoApp .clip.selected{outline-color:#70eee0!important}
+#videoApp .tool:hover,#imageStudio .image-tool:hover{border-color:#70eee0!important;color:#fff!important}
+
+/* Tool controls occupy a dedicated full-width row below the preview/media area. */
+#videoApp .tool-settings-panel{
+ display:none;grid-column:1/-1;width:100%;min-width:0;box-sizing:border-box;
+ padding:18px 20px;margin:0 0 14px;border:1px solid #34484e;border-radius:14px;
+ background:linear-gradient(180deg,#17252a,#111a1f);color:#e9f1f2;
+}
+#videoApp .tool-settings-panel.is-open{display:block!important}
+#videoApp .tool-settings-panel #inspectorContent{display:block!important;width:100%;min-width:0}
+#videoApp .tool-settings-panel #studioBody{display:flex;flex-direction:column;align-items:stretch;gap:16px;width:100%}
+#videoApp .tool-settings-panel .control-group{display:flex;flex-direction:column;align-items:stretch;gap:9px;width:100%;min-width:0}
+#videoApp .tool-settings-panel .effect-grid,
+#videoApp .tool-settings-panel .filter-grid,
+#videoApp .tool-settings-panel .transition-grid,
+#videoApp .tool-settings-panel .sticker-grid{
+ display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:10px;
+ width:100%;max-width:100%;align-items:stretch
+}
+#videoApp .tool-settings-panel .effect-chip,
+#videoApp .tool-settings-panel .filter-chip,
+#videoApp .tool-settings-panel .transition-grid button,
+#videoApp .tool-settings-panel .sticker-choice{
+ min-width:0;max-width:100%;white-space:normal;overflow-wrap:anywhere;
+}
+#videoApp .tool-settings-panel .studio-banner{margin-bottom:14px}
+#videoApp .tool-settings-panel .studio-note{line-height:1.6;max-width:100%}
+#videoApp .tool-settings-empty{color:#a9bec0;font-size:13px}
+#videoApp .tool-settings-empty b{display:block;color:#e9f1f2;margin-bottom:5px}
