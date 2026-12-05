@@ -447,3 +447,35 @@ body:has(#videoApp:not([hidden])) #videoApp .timing-group input[type=range]{widt
  }
  body:has(#videoApp:not([hidden])) #videoApp .tool span{font-size:9px!important}
 }
+
+
+/* Collapsible tool categories */
+body:has(#videoApp:not([hidden])) #videoApp .tool-category{
+ display:flex!important;flex-direction:column!important;gap:4px!important;
+ padding:0 0 6px!important;margin:0 0 4px!important;border-bottom:1px solid #38244e!important
+}
+body:has(#videoApp:not([hidden])) #videoApp .tool-category>summary{
+ list-style:none!important;cursor:pointer!important;user-select:none!important;
+ padding:8px 9px!important;border-radius:7px!important;color:#c6a8e3!important;
+ font-size:9px!important;font-weight:800!important;letter-spacing:1.35px!important;
+ text-transform:uppercase!important;display:flex!important;align-items:center!important;justify-content:space-between!important
+}
+body:has(#videoApp:not([hidden])) #videoApp .tool-category>summary::-webkit-details-marker{display:none!important}
+body:has(#videoApp:not([hidden])) #videoApp .tool-category>summary:after{content:'＋';font-size:12px;color:#b78add!important}
+body:has(#videoApp:not([hidden])) #videoApp .tool-category[open]>summary:after{content:'−'}
+body:has(#videoApp:not([hidden])) #videoApp .tool-category>summary:hover{background:#28183a!important;color:#f5eaff!important}
+body:has(#videoApp:not([hidden])) #videoApp .tool-category>.tool{margin:0!important}
+@media(max-width:760px){
+ body:has(#videoApp:not([hidden])) #videoApp .tool-category{
+  flex:0 0 auto!important;flex-direction:row!important;align-items:center!important;
+  gap:5px!important;padding:0 6px!important;margin:0!important;border:0!important;
+  border-right:1px solid #49315f!important
+ }
+ body:has(#videoApp:not([hidden])) #videoApp .tool-category>summary{
+  writing-mode:vertical-rl!important;transform:rotate(180deg)!important;
+  padding:6px 4px!important;font-size:8px!important;min-height:48px!important
+ }
+ body:has(#videoApp:not([hidden])) #videoApp .tool-category[open]{
+  flex-direction:row!important;flex-wrap:wrap!important;max-width:100%!important
+ }
+}
