@@ -265,7 +265,7 @@ $('playBtn').onclick=async()=>{
 };
 video.onplay=()=>{$('playBtn').textContent='Ⅱ';};
 video.onpause=()=>{if(!playing)$('playBtn').textContent='▶';};
-video.ontimeupdate=()=>{const c=clips[selectedClip];if(!c)return;applyClipEffect(c);updatePreviewLabels();if(playing&&video.currentTime>=c.end-.04){video.pause();}else if(!playing&&video.currentTime>=c.end){video.pause();video.currentTime=c.end;}};
+video.ontimeupdate=()=>{renderStickerLayer();const c=clips[selectedClip];if(!c)return;applyClipEffect(c);updatePreviewLabels();if(playing&&video.currentTime>=c.end-.04){video.pause();}else if(!playing&&video.currentTime>=c.end){video.pause();video.currentTime=c.end;}};
 
 $('seek').oninput=e=>{const c=clips[selectedClip];if(c)video.currentTime=c.start+(+e.target.value);};$('muteBtn').onclick=()=>{video.muted=!video.muted;$('muteBtn').textContent=video.muted?'🔇':'🔊';};
 $('splitBtn').onclick=splitSelected;
