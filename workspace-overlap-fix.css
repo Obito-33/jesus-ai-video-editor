@@ -113,3 +113,129 @@ body:has(#videoApp:not([hidden])) #videoApp .tracks{min-width:540px!important}
   grid-column:1!important;grid-row:3!important;height:218px!important
  }
 }
+
+
+/* FINAL WORKSPACE GRID — loaded after legacy layout layers to prevent panel collisions. */
+body:has(#videoApp:not([hidden])){min-width:0!important;overflow-x:hidden!important}
+body:has(#videoApp:not([hidden])) #videoApp.app{
+ box-sizing:border-box!important;width:100%!important;height:calc(100dvh - 68px)!important;min-height:600px!important;
+ display:grid!important;grid-template-columns:72px minmax(0,1fr)!important;grid-template-rows:minmax(0,1fr) 230px!important;gap:0!important;overflow:hidden!important
+}
+body:has(#videoApp:not([hidden])) #videoApp>.left-panel{
+ grid-column:1!important;grid-row:1/3!important;width:72px!important;min-width:72px!important;max-width:72px!important;
+ min-height:0!important;height:auto!important;overflow-x:hidden!important;overflow-y:auto!important;display:flex!important;flex-direction:column!important;flex-wrap:nowrap!important
+}
+body:has(#videoApp:not([hidden])) #videoApp>.workspace{
+ grid-column:2!important;grid-row:1!important;width:100%!important;height:100%!important;min-width:0!important;min-height:0!important;
+ display:grid!important;grid-template-columns:minmax(205px,min(24vw,285px)) minmax(0,1fr) minmax(225px,min(24vw,290px))!important;
+ grid-template-rows:minmax(0,1fr)!important;grid-template-areas:"media preview inspector"!important;gap:0!important;overflow:hidden!important
+}
+body:has(#videoApp:not([hidden])) #videoApp .media-panel{
+ grid-area:media!important;min-width:0!important;min-height:0!important;width:auto!important;height:auto!important;max-height:none!important;
+ display:flex!important;flex-direction:column!important;overflow:auto!important;border-right:1px solid var(--studio-border,#293247)!important
+}
+body:has(#videoApp:not([hidden])) #videoApp .preview-panel{
+ grid-area:preview!important;position:relative!important;min-width:0!important;min-height:0!important;width:auto!important;height:auto!important;
+ max-height:none!important;overflow:hidden!important;display:flex!important;flex-direction:column!important
+}
+body:has(#videoApp:not([hidden])) #videoApp .preview-panel .stage{
+ flex:1 1 0!important;width:100%!important;min-width:0!important;min-height:160px!important;max-width:100%!important;overflow:hidden!important
+}
+body:has(#videoApp:not([hidden])) #videoApp .inspector{
+ grid-area:inspector!important;position:relative!important;display:flex!important;flex-direction:column!important;
+ min-width:0!important;min-height:0!important;width:auto!important;height:auto!important;max-height:none!important;overflow:hidden!important;
+ border-left:1px solid var(--studio-border,#293247)!important;border-top:0!important
+}
+body:has(#videoApp:not([hidden])) #videoApp .inspector>.section-head{display:flex!important;flex:0 0 auto!important}
+body:has(#videoApp:not([hidden])) #videoApp .inspector-content{
+ display:flex!important;flex:1 1 auto!important;flex-direction:column!important;align-items:stretch!important;
+ min-width:0!important;min-height:0!important;width:100%!important;height:auto!important;max-height:none!important;
+ overflow-x:hidden!important;overflow-y:auto!important;white-space:normal!important;padding:0 5px 16px 0!important
+}
+body:has(#videoApp:not([hidden])) #videoApp #studioBody{
+ display:flex!important;flex-direction:column!important;align-items:stretch!important;width:100%!important;min-width:0!important;max-width:100%!important
+}
+body:has(#videoApp:not([hidden])) #videoApp #studioBody>.control-group{
+ display:flex!important;flex-direction:column!important;align-items:stretch!important;flex:0 0 auto!important;width:100%!important;min-width:0!important;max-width:100%!important
+}
+body:has(#videoApp:not([hidden])) #videoApp .timeline-panel{
+ grid-column:2!important;grid-row:2!important;width:100%!important;height:230px!important;min-width:0!important;min-height:0!important;max-height:230px!important;
+ overflow:auto!important;position:relative!important;z-index:1!important;border-top:1px solid var(--studio-border,#293247)!important
+}
+body:has(#videoApp:not([hidden])) #videoApp .timeline-top{display:flex!important;flex-wrap:wrap!important;align-items:center!important;justify-content:space-between!important;gap:8px!important}
+body:has(#videoApp:not([hidden])) #videoApp .timeline-actions{display:flex!important;flex-wrap:wrap!important;gap:5px!important;min-width:0!important}
+body:has(#videoApp:not([hidden])) #videoApp .tracks{min-width:540px!important}
+body:has(#videoApp:not([hidden])) #videoApp .asset-list{min-width:0!important;grid-template-columns:repeat(auto-fill,minmax(110px,1fr))!important}
+body:has(#videoApp:not([hidden])) #videoApp .asset{min-width:0!important;max-width:100%!important}
+body:has(#videoApp:not([hidden])) #videoApp .section-head,
+body:has(#videoApp:not([hidden])) #videoApp .section-head>*{min-width:0!important;max-width:100%!important}
+body:has(#videoApp:not([hidden])) #videoApp .section-head h2,
+body:has(#videoApp:not([hidden])) #videoApp .section-head p{overflow-wrap:anywhere!important}
+@media(max-width:1100px) and (min-width:761px){
+ body:has(#videoApp:not([hidden])) #videoApp.app{height:auto!important;min-height:900px!important;grid-template-rows:minmax(650px,1fr) 230px!important}
+ body:has(#videoApp:not([hidden])) #videoApp>.workspace{
+  grid-template-columns:minmax(180px,32%) minmax(0,1fr)!important;grid-template-rows:minmax(0,1fr) 245px!important;
+  grid-template-areas:"media preview" "inspector inspector"!important
+ }
+ body:has(#videoApp:not([hidden])) #videoApp .inspector{
+  grid-column:1/-1!important;grid-row:2!important;min-height:0!important;max-height:245px!important;
+  border-left:0!important;border-top:1px solid var(--studio-border,#293247)!important
+ }
+}
+@media(max-width:760px){
+ body:has(#videoApp:not([hidden]))>.topbar{
+  display:flex!important;flex-wrap:wrap!important;align-items:center!important;gap:8px!important;height:auto!important;min-height:0!important;padding:10px!important
+ }
+ body:has(#videoApp:not([hidden]))>.topbar>.brand{flex:1 1 170px!important;min-width:0!important}
+ body:has(#videoApp:not([hidden]))>.topbar>.top-actions{flex:0 1 auto!important;min-width:0!important;flex-wrap:wrap!important}
+ body:has(#videoApp:not([hidden]))>.topbar>.page-dock{
+  order:3!important;flex:1 0 100%!important;width:100%!important;display:flex!important;flex-wrap:nowrap!important;
+  justify-content:flex-start!important;overflow-x:auto!important;overflow-y:hidden!important
+ }
+ body:has(#videoApp:not([hidden])) #videoApp.app{
+  height:auto!important;min-height:0!important;overflow:visible!important;display:grid!important;
+  grid-template-columns:minmax(0,1fr)!important;grid-template-rows:auto auto auto!important
+ }
+ body:has(#videoApp:not([hidden])) #videoApp>.left-panel{
+  grid-column:1!important;grid-row:1!important;width:100%!important;min-width:0!important;max-width:none!important;height:auto!important;
+  display:flex!important;flex-direction:row!important;flex-wrap:nowrap!important;align-items:center!important;gap:6px!important;padding:8px!important;
+  overflow-x:auto!important;overflow-y:hidden!important;border-right:0!important;border-bottom:1px solid var(--studio-border,#293247)!important
+ }
+ body:has(#videoApp:not([hidden])) #videoApp .panel-title,
+ body:has(#videoApp:not([hidden])) #videoApp .tool-group-label,
+ body:has(#videoApp:not([hidden])) #videoApp .storage{display:none!important}
+ body:has(#videoApp:not([hidden])) #videoApp .tool{
+  flex:0 0 68px!important;width:68px!important;min-width:68px!important;min-height:52px!important;white-space:normal!important
+ }
+ body:has(#videoApp:not([hidden])) #videoApp>.workspace{
+  grid-column:1!important;grid-row:2!important;display:grid!important;grid-template-columns:minmax(0,1fr)!important;
+  grid-template-rows:minmax(160px,auto) minmax(340px,55vh) minmax(220px,auto)!important;
+  grid-template-areas:"media" "preview" "inspector"!important;width:100%!important;height:auto!important;min-height:0!important;overflow:visible!important
+ }
+ body:has(#videoApp:not([hidden])) #videoApp .media-panel{
+  grid-area:media!important;min-height:160px!important;max-height:260px!important;height:auto!important;overflow:auto!important;
+  border-right:0!important;border-bottom:1px solid var(--studio-border,#293247)!important
+ }
+ body:has(#videoApp:not([hidden])) #videoApp .dropzone{height:70px!important;min-height:70px!important;flex-basis:70px!important}
+ body:has(#videoApp:not([hidden])) #videoApp .preview-panel{
+  grid-area:preview!important;min-height:340px!important;height:auto!important;padding:12px!important;border-right:0!important;
+  border-bottom:1px solid var(--studio-border,#293247)!important
+ }
+ body:has(#videoApp:not([hidden])) #videoApp .preview-panel .stage{min-height:230px!important}
+ body:has(#videoApp:not([hidden])) #videoApp .inspector{
+  grid-area:inspector!important;grid-column:1!important;grid-row:3!important;min-height:220px!important;max-height:380px!important;height:auto!important;
+  overflow:hidden!important;border-left:0!important;border-top:1px solid var(--studio-border,#293247)!important
+ }
+ body:has(#videoApp:not([hidden])) #videoApp .inspector-content{max-height:320px!important}
+ body:has(#videoApp:not([hidden])) #videoApp .timeline-panel{
+  grid-column:1!important;grid-row:3!important;width:100%!important;height:240px!important;min-height:240px!important;max-height:none!important;
+  overflow:auto!important;border-top:1px solid var(--studio-border,#293247)!important
+ }
+ body:has(#videoApp:not([hidden])) #videoApp .timeline-top{align-items:flex-start!important}
+ body:has(#videoApp:not([hidden])) #videoApp .timeline-actions{justify-content:flex-start!important}
+ body:has(#videoApp:not([hidden])) #videoApp .tracks{min-width:620px!important}
+}
+@media(max-width:430px){
+ body:has(#videoApp:not([hidden])) #videoApp .tool{flex-basis:62px!important;width:62px!important;min-width:62px!important}
+ body:has(#videoApp:not([hidden])) #videoApp .timeline-actions .btn{padding:6px!important;font-size:9px!important}
+}
