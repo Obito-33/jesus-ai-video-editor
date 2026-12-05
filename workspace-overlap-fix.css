@@ -371,3 +371,79 @@ body{
 .image-library-item.active{border-color:#c18aff!important}
 .image-library-item button{background:#54213f!important;color:#ffd8f1!important}
 .image-bottom,.image-inspector-body,.image-library-head{color:#c3b2d8!important}
+
+
+/* Clearer editing hierarchy: readable tool rail, grouped controls and layered timeline */
+@media(min-width:761px){
+ body:has(#videoApp:not([hidden])) #videoApp.app{
+  grid-template-columns:132px minmax(0,1fr)!important;
+ }
+ body:has(#videoApp:not([hidden])) #videoApp>.left-panel{
+  width:132px!important;min-width:132px!important;max-width:132px!important;
+  padding:14px 10px!important;align-items:stretch!important;gap:5px!important
+ }
+ body:has(#videoApp:not([hidden])) #videoApp .panel-title{
+  text-align:left!important;padding:0 8px!important;margin:4px 0 8px!important
+ }
+ body:has(#videoApp:not([hidden])) #videoApp .tool-group-label{
+  display:block!important;text-align:left!important;padding:10px 8px 4px!important;
+  font-size:9px!important;letter-spacing:1.5px!important;color:#b69acb!important
+ }
+ body:has(#videoApp:not([hidden])) #videoApp .tool{
+  width:100%!important;min-height:39px!important;flex:0 0 auto!important;
+  display:flex!important;flex-direction:row!important;align-items:center!important;
+  justify-content:flex-start!important;gap:10px!important;padding:8px 10px!important;
+  font-size:16px!important;text-align:left!important;white-space:nowrap!important
+ }
+ body:has(#videoApp:not([hidden])) #videoApp .tool span{
+  font-size:11px!important;letter-spacing:.1px!important;font-weight:650!important
+ }
+ body:has(#videoApp:not([hidden])) #videoApp .storage{
+  width:100%!important;margin-top:auto!important;padding:10px 7px!important
+ }
+}
+body:has(#videoApp:not([hidden])) #videoApp .timeline-panel{
+ padding:12px 14px!important
+}
+body:has(#videoApp:not([hidden])) #videoApp .track-labels{
+ background:#150d21!important;border-right:1px solid #49315f!important
+}
+body:has(#videoApp:not([hidden])) #videoApp .track-labels div{
+ display:flex!important;align-items:center!important;padding-left:10px!important;
+ font-size:9px!important;letter-spacing:1px!important;text-transform:uppercase!important
+}
+body:has(#videoApp:not([hidden])) #videoApp .track-labels div:nth-child(1){color:#e0c4ff!important}
+body:has(#videoApp:not([hidden])) #videoApp .track-labels div:nth-child(2),
+body:has(#videoApp:not([hidden])) #videoApp .track-labels div:nth-child(3){color:#c6a1ef!important}
+body:has(#videoApp:not([hidden])) #videoApp .track-labels div:nth-child(4),
+body:has(#videoApp:not([hidden])) #videoApp .track-labels div:nth-child(5){color:#b99bda!important}
+body:has(#videoApp:not([hidden])) #videoApp .track-labels div:nth-child(6){color:#d9b0ff!important}
+body:has(#videoApp:not([hidden])) #videoApp .track-labels div:nth-child(7){color:#d6a4ff!important}
+body:has(#videoApp:not([hidden])) #videoApp .timeline-layer{
+ overflow:hidden!important;text-overflow:ellipsis!important;white-space:nowrap!important;
+ border-radius:6px!important;padding:2px 7px!important;font-size:9px!important
+}
+body:has(#videoApp:not([hidden])) #videoApp .effect-layer{background:#7541a5!important;border-color:#bd83ff!important}
+body:has(#videoApp:not([hidden])) #videoApp .filter-layer{background:#4b347b!important;border-color:#a88aff!important}
+body:has(#videoApp:not([hidden])) #videoApp .sticker-layer-item{background:#6b3b76!important;border-color:#d18bff!important}
+body:has(#videoApp:not([hidden])) #videoApp .text-layer-item{background:#593c91!important;border-color:#c4a0ff!important}
+body:has(#videoApp:not([hidden])) #videoApp .transition-layer{background:#3c397d!important;border-color:#a6a0ff!important}
+body:has(#videoApp:not([hidden])) #videoApp .clip.audio{background:#512a70!important;border-color:#bd83ff!important}
+body:has(#videoApp:not([hidden])) #videoApp .timing-group{
+ padding:10px!important;border:1px solid #51366b!important;border-radius:10px!important;
+ background:#1a1028!important
+}
+body:has(#videoApp:not([hidden])) #videoApp .timing-group input[type=range]{width:100%!important;accent-color:#bd83ff!important}
+@media(max-width:760px){
+ body:has(#videoApp:not([hidden])) #videoApp>.left-panel{
+  width:100%!important;min-width:0!important;max-width:none!important;
+  align-items:center!important
+ }
+ body:has(#videoApp:not([hidden])) #videoApp .tool-group-label{display:none!important}
+ body:has(#videoApp:not([hidden])) #videoApp .tool{
+  flex:0 0 88px!important;width:88px!important;min-width:88px!important;
+  display:flex!important;flex-direction:column!important;justify-content:center!important;
+  gap:4px!important;padding:7px 4px!important;font-size:17px!important
+ }
+ body:has(#videoApp:not([hidden])) #videoApp .tool span{font-size:9px!important}
+}
