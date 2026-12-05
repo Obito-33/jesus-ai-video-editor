@@ -108,7 +108,13 @@ function applyClipEffect(c){
  const inRange=(from,to)=>t>=(Number(from)||0)&&t<=Math.min(duration,Number.isFinite(Number(to))?Number(to):duration);
  const effectOn=(c.effect||'none')==='none'||inRange(c.effectFrom,c.effectTo??duration);
  const filterOn=(c.filter||'natural')==='natural'||inRange(c.filterFrom,c.filterTo??duration);
- if(video.src===assets[c.asset]?.url)video.style.filter=[effectOn?(effect?.css||'none'):'none',filterOn?(filter?.css||'none'):'none'].filter(x=>x!=='none').join(' ')||'none';
+ const effectCss=effectOn?(effect?.css||'none'):'none',filterCss=filterOn?(filter?.css||'none'):'none';
+ if(video.src===assets[c.asset]?.url){
+  const active=[effectCss,filterCss].filter(x=>x&&x!=='none');
+  video.style.filter=active.join(' ')||'none';
+  video.dataset.activeEffect=effectOn?(c.effect||'none'):'none';
+  video.dataset.activeFilter=filterOn?(c.filter||'natural'):'natural';
+ }
 }
 function showInspector(){const c=clips[selectedClip];if(!c){$('inspectorContent').innerHTML='<div class="inspector-empty"><b>Nothing selected yet</b><p>Choose a clip on the timeline to see its editing controls here. You can also open a tool from the left panel.</p></div>';return;}const a=assets[c.asset];c.effect=c.effect||'none';c.intensity=c.intensity??75;$('inspectorContent').innerHTML='<div class="control-group"><label>Selected clip</label><b>'+esc(a.name)+'</b></div><div class="control-group"><label>Clip in · <span id="inVal">'+fmt(c.start)+'</span></label><input id="trimStart" type="range" min="0" max="'+a.duration+'" step=".05" value="'+c.start+'"></div><div class="control-group"><label>Clip out · <span id="outVal">'+fmt(c.end)+'</span></label><input id="trimEnd" type="range" min="0" max="'+a.duration+'" step=".05" value="'+c.end+'"></div><div class="control-group"><label>Playback speed</label><select id="speed"><option value=".25">0.25×</option><option value=".5">0.5×</option><option value="1" selected>1× Normal</option><option value="1.5">1.5×</option><option value="2">2×</option></select></div><div class="control-group"><label>Volume</label><input id="volume" type="range" min="0" max="1" step=".05" value="1"></div><div class="control-group"><label>Overlay text</label><input id="overlayInput" type="text" placeholder="Add title or caption" value="'+esc(overlayText)+'"></div><div class="control-group"><button class="btn ghost" id="resetTrim">Reset this clip trim</button></div>';
 $('trimStart').oninput=e=>{c.start=Math.min(+e.target.value,c.end-.05);$('inVal').textContent=fmt(c.start);if(video.src===a.url)video.currentTime=c.start;renderTimeline();};$('trimEnd').oninput=e=>{c.end=Math.max(+e.target.value,c.start+.05);$('outVal').textContent=fmt(c.end);renderTimeline();};$('speed').onchange=e=>video.playbackRate=+e.target.value;$('volume').oninput=e=>video.volume=+e.target.value;$('overlayInput').oninput=e=>{overlayText=e.target.value;prepareTextOverlay();if(textItems.length)textItems[textItems.length-1].label=overlayText||'Text';else if(overlayText){const start=playheadTime();textItems.push({label:overlayText,start,end:start+3});}renderTimeline();};$('resetTrim').onclick=()=>{c.start=0;c.end=a.duration;setPreviewForClip(selectedClip);};applyClipEffect(c);}
@@ -173,6 +179,8 @@ function prepareTextOverlay(){const node=$('textOverlay');node.style.cssText='po
 
 function showStudio(){
  const host=$('inspectorContent');
+ const panel=$('toolSettingsPanel');if(panel)panel.classList.add('is-open');
+ if(!host){toast('Tool settings panel is unavailable. Refresh the page and try again.');return;}
  if(studioMode==='audio'){
   const c=audioClips[selectedAudio];
   if(!c){host.innerHTML='<div class="inspector-empty">Select an audio clip in the AUDIO 1 track to edit its sound.</div>';return;}
@@ -341,7 +349,7 @@ $('exportBtn').onclick=async()=>{
     const filterOn=(c.filter||'natural')!=='natural'&&mid>=(c.filterFrom??0)&&mid<=(c.filterTo??clipDuration);
     const activeFx=[effectOn?fx:'',filterOn?filterFx:''].filter(Boolean).join(',');
     const seg='[v'+i+'part'+j+']';segmentLabels.push(seg);
-    filters.push(splitLabels[j]+'trim=start='+(c.start+from).toFixed(3)+':end='+(c.start+to).toFixed(3)+',setpts=PTS-STARTPTS'+(activeFx?','+activeFx:'')+',__EXPORT_SCALE__,setsar=1,fps=30,settb=AVTB,format=yuv420p'+seg);
+    filters.push(splitLabels[j]+'trim=start='+(c.start+from).toFixed(3)+':end='+(c.start+to).toFixed(3)+',setpts=PTS-STARTPTS'+(activeFx?','+activeFx:'')+',__EXPORT_SCALE__,setsar=1,fps=30,settb=1/1000,format=yuv420p'+seg);
    }
    filters.push(segmentLabels.join('')+'concat=n='+segmentCount+':v=1:a=0[v'+i+']');labels.push('[v'+i+']');
    inputs.push('-i',name);
@@ -374,7 +382,7 @@ $('exportBtn').onclick=async()=>{
   const w=aspect<1?Math.round(baseH*aspect):baseW,h=aspect<1?baseH:Math.round(baseW/aspect);
   // Apply the selected delivery resolution and frame rate to every video stream.
   const exportScale='scale='+w+':'+h+':force_original_aspect_ratio=decrease,pad='+w+':'+h+':(ow-iw)/2:(oh-ih)/2';
-  for(let i=0;i<filters.length;i++)filters[i]=filters[i].replaceAll('__EXPORT_SCALE__',exportScale).replaceAll('fps=30,settb=1/30','fps='+fps+',settb=AVTB');
+  for(let i=0;i<filters.length;i++)filters[i]=filters[i].replaceAll('__EXPORT_SCALE__',exportScale).replaceAll('fps=30,settb=1/30','fps='+fps+',settb=1/1000');
   if(size==='4k')toast('4K rendering uses substantial memory. Keep clips short if your browser runs out of memory.');
   const args=[...inputs,'-filter_complex',filters.join(';'),'-map','[vout]'];
   if(audioLabels.length)args.push('-map','[aout]');else args.push('-an');
@@ -407,7 +415,7 @@ $('exportBtn').onclick=async()=>{
   label.before(group);nodes.forEach(node=>group.append(node));label.remove();
  });
 })();
-document.querySelectorAll('.tool').forEach(b=>b.onclick=()=>{document.querySelectorAll('.tool').forEach(x=>x.classList.remove('active'));b.classList.add('active');const t=b.dataset.tool;const category=b.closest('.tool-category');if(category)category.open=true;if(t==='media')$('mediaPanel').scrollIntoView({behavior:'smooth'});else if(t==='cut'){$('timelineInfo').scrollIntoView({behavior:'smooth',block:'nearest'});if(selectedClip>=0){toast('Move the playhead and use Split at playhead to cut your clip.');}else toast('Add a video to the timeline, then select it to cut or split.');}else if(t==='merge'){const n=clips.length;$('inspectorContent').innerHTML='<div class="studio-banner"><b>CLIP MERGE WORKSPACE</b><small>Join clips in timeline order</small></div><p class="studio-note">'+n+' video clip(s) are currently arranged on your timeline. Drag clips to reorder them. Export MP4 to render them as one merged video.</p><button class="btn primary" id="mergeExport" '+(!n?'disabled':'')+'>Export merged video</button>';$('mergeExport')?.addEventListener('click',()=>$('exportBtn').click());}else if(t==='text'){studioMode='text';showStudio();}else if(t==='stickers'){studioMode='stickers';showStudio();}else if(t==='adjustment'){studioMode='adjustment';showStudio();}else if(t==='cinematic'){studioMode='cinematic';showStudio();}else if(t==='audio'){studioMode='audio';showStudio();}else{studioMode=t==='transitions'?'transition':t==='filters'?'filters':'video';showStudio();}});
+document.querySelectorAll('.tool').forEach(b=>b.onclick=()=>{document.querySelectorAll('.tool').forEach(x=>x.classList.remove('active'));b.classList.add('active');const t=b.dataset.tool;const category=b.closest('.tool-category');if(category)category.open=true;if(t==='media')$('mediaPanel').scrollIntoView({behavior:'smooth'});else if(t==='cut'){$('timelineInfo').scrollIntoView({behavior:'smooth',block:'nearest'});if(selectedClip>=0){toast('Move the playhead and use Split at playhead to cut your clip.');}else toast('Add a video to the timeline, then select it to cut or split.');}else if(t==='merge'){const n=clips.length;$('inspectorContent').innerHTML='<div class="studio-banner"><b>CLIP MERGE WORKSPACE</b><small>Join clips in timeline order</small></div><p class="studio-note">'+n+' video clip(s) are currently arranged on your timeline. Drag clips to reorder them. Export MP4 to render them as one merged video.</p><button class="btn primary" id="mergeExport" '+(!n?'disabled':'')+'>Export merged video</button>';$('mergeExport')?.addEventListener('click',()=>$('exportBtn').click());}else if(t==='text'){studioMode='text';showStudio();}else if(t==='stickers'){studioMode='stickers';showStudio();}else if(t==='adjustment'){studioMode='adjustment';showStudio();}else if(t==='cinematic'){studioMode='cinematic';showStudio();}else if(t==='audio'){studioMode='audio';showStudio();}else{studioMode=t==='transitions'?'transition':t==='filters'?'filters':'video';showStudio();} $('toolSettingsPanel')?.scrollIntoView({behavior:'smooth',block:'start'});});
 renderTimeline();
 /* Dedicated image editing studio: separate media, state, controls and export */
 let imageItems=[],imageSelected=-1,imageState={brightness:100,contrast:100,saturation:100,warmth:0,hue:0,blur:0,filter:'original',effect:'none',rotation:0,flipX:1,flipY:1,crop:'free',text:'',textSize:54,textColor:'#ffffff'};
