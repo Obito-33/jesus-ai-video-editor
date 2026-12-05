@@ -156,7 +156,7 @@ portrait:{label:'Portrait Pop',css:'contrast(1.08) saturate(1.18) brightness(1.0
  slate:{label:'Slate',css:'saturate(.6) contrast(1.1) hue-rotate(8deg)',ff:'eq=saturation=.6:contrast=1.1'}
 };
 const TRANSITIONS=[
- ['fade','Fade'],['dissolve','Cross Dissolve'],['wipeleft','Wipe Left'],['wiperight','Wipe Right'],['wipeup','Wipe Up'],['wipedown','Wipe Down'],['slideleft','Slide Left'],['slideright','Slide Right'],['slideup','Slide Up'],['slidedown','Slide Down'],['smoothleft','Smooth Left'],['smoothright','Smooth Right'],['smoothup','Smooth Up'],['smoothdown','Smooth Down'],['radial','Radial'],['pixelize','Pixelize'],['diagtl','Diagonal TL'],['diagtr','Diagonal TR'],['diagbl','Diagonal BL'],['diagbr','Diagonal BR'],['hblur','Horizontal Blur'],['zoomin','Zoom In'],['fadeblack','Fade Through Black'],['fadewhite','Fade Through White'],['fadegrays','Fade Through Grey'],['distance','Distance'],['circleopen','Circle Open'],['circleclose','Circle Close']
+ ['fade','Fade'],['dissolve','Cross Dissolve'],['wipeleft','Wipe Left'],['wiperight','Wipe Right'],['wipeup','Wipe Up'],['wipedown','Wipe Down'],['slideleft','Slide Left'],['slideright','Slide Right'],['slideup','Slide Up'],['slidedown','Slide Down'],['smoothleft','Smooth Left'],['smoothright','Smooth Right'],['smoothup','Smooth Up'],['smoothdown','Smooth Down'],['radial','Radial'],['pixelize','Pixelize'],['diagtl','Diagonal TL'],['diagtr','Diagonal TR'],['diagbl','Diagonal BL'],['diagbr','Diagonal BR'],['zoomin','Zoom In'],['fadeblack','Fade Through Black'],['fadewhite','Fade Through White'],['fadegrays','Fade Through Grey'],['distance','Distance'],['circleopen','Circle Open'],['circleclose','Circle Close']
 ];
 function ensureStickerLayer(){const stage=$('stage');stage.style.position='relative';let layer=$('stickerLayer');if(!layer){layer=document.createElement('div');layer.id='stickerLayer';layer.style.cssText='position:absolute;inset:0;z-index:8;pointer-events:none;overflow:hidden;';stage.appendChild(layer);}return layer;}
 function renderStickerLayer(){
@@ -204,9 +204,9 @@ function showStudio(){
   const c=clips[selectedClip];body.innerHTML='<div class="control-group"><label>Brightness</label><input id="adjBright" type="range" min="50" max="150" value="100"></div><div class="control-group"><label>Contrast</label><input id="adjContrast" type="range" min="50" max="150" value="100"></div><div class="control-group"><label>Saturation</label><input id="adjSaturation" type="range" min="0" max="200" value="100"></div><p class="studio-note">Adjust the selected clip preview.</p>';
   ['adjBright','adjContrast','adjSaturation'].forEach(id=>$(id).oninput=()=>{if(!c)return;video.style.filter='brightness('+$('adjBright').value+'%) contrast('+$('adjContrast').value+'%) saturate('+$('adjSaturation').value+'%)';});
  }else if(studioMode==='transition'){
-  body.innerHTML='<div class="control-group"><label>Transition between every adjacent clip</label><div class="transition-grid">'+TRANSITIONS.map(([k,v])=>'<button class="effect-chip '+(projectTransition===k?'active':'')+'" data-transition="'+k+'">'+v+'</button>').join('')+'</div></div><div class="control-group"><label>Transition duration (seconds) · <span id="transVal">'+transitionDuration.toFixed(2)+'</span>s</label><input id="transDuration" type="number" min="0.03" step="0.05" value="'+transitionDuration+'"></div><p class="studio-note">The selected FFmpeg transition is rendered between adjacent clips in MP4 export. Duration is limited by the shortest neighbouring clip (minus one frame). Live timeline playback currently uses hard cuts.</p>';
+  body.innerHTML='<div class="control-group"><label>Transition between every adjacent clip</label><div class="transition-grid">'+TRANSITIONS.map(([k,v])=>'<button class="effect-chip '+(projectTransition===k?'active':'')+'" data-transition="'+k+'">'+v+'</button>').join('')+'</div></div><div class="control-group"><label>Transition duration (seconds) · <span id="transVal">'+transitionDuration.toFixed(2)+'</span>s</label><input id="transDuration" type="number" min="0.03" step="0.05" value="'+transitionDuration+'"></div><p class="studio-note">The selected transition is rendered between every adjacent clip during MP4 export. Add at least two clips, then choose a transition and duration. Preview playback uses direct cuts; the exported MP4 contains the selected transition.</p>';
   const transInput=$('transDuration'),minTransition=transitionFrameDuration(),maxTransition=maxAvailableTransitionDuration();transInput.min=minTransition.toFixed(3);if(Number.isFinite(maxTransition))transInput.max=maxTransition.toFixed(3);
-  document.querySelectorAll('[data-transition]').forEach(b=>b.onclick=()=>{projectTransition=b.dataset.transition;{const at=selectedClip>=0?timelineStart(Math.min(clips.length-1,selectedClip+1)):0;transitionItems.push({label:TRANSITIONS.find(x=>x[0]===projectTransition)?.[1]||projectTransition,start:Math.max(0,at-transitionDuration/2),end:at+transitionDuration/2});}renderTimeline();showStudio();});
+  document.querySelectorAll('[data-transition]').forEach(b=>b.onclick=()=>{if(clips.length<2){toast('Add at least two video clips to use a transition.');return;}projectTransition=b.dataset.transition;{const at=selectedClip>=0?timelineStart(Math.min(clips.length-1,selectedClip+1)):0;transitionItems.push({label:TRANSITIONS.find(x=>x[0]===projectTransition)?.[1]||projectTransition,start:Math.max(0,at-transitionDuration/2),end:at+transitionDuration/2});}renderTimeline();showStudio();});
   transInput.onchange=e=>{const requested=Number(e.target.value),max=maxAvailableTransitionDuration(),min=transitionFrameDuration();if(!Number.isFinite(requested)||requested<=0){e.target.value=transitionDuration.toFixed(2);return toast('Enter a valid transition duration.');}if(Number.isFinite(max)&&max<min)return toast('The neighbouring clips are too short for a transition at the selected frame rate.');transitionDuration=Math.max(min,Math.min(requested,max));e.target.value=transitionDuration.toFixed(2);$('transVal').textContent=transitionDuration.toFixed(2);if(transitionDuration<requested)toast('Duration limited to '+transitionDuration.toFixed(2)+'s by the shortest neighbouring clip.');};
  }else if(studioMode==='audio'){
   body.innerHTML='<p class="studio-note">Choose an audio clip on the AUDIO 1 timeline track to open its sound controls. Import music or voice recordings from Media.</p>';
@@ -287,14 +287,15 @@ async function getFFmpeg(){
  if(!ffmpegLoading)ffmpegLoading=(async()=>{
   toast('Loading MP4 export engine (first load may take a minute)…');
   let FFmpeg,toBlobURL;
-  try{
-   ({FFmpeg}=await import('https://cdn.jsdelivr.net/npm/@ffmpeg/ffmpeg@0.12.10/dist/esm/index.js'));
-   ({toBlobURL}=await import('https://cdn.jsdelivr.net/npm/@ffmpeg/util@0.12.1/dist/esm/index.js'));
-  }catch(primaryError){
-   console.warn('jsDelivr FFmpeg loader failed; trying unpkg.',primaryError);
-   ({FFmpeg}=await import('https://unpkg.com/@ffmpeg/ffmpeg@0.12.10/dist/esm/index.js'));
-   ({toBlobURL}=await import('https://unpkg.com/@ffmpeg/util@0.12.1/dist/esm/index.js'));
+  let moduleError=null;
+  for(const cdn of ['https://cdn.jsdelivr.net/npm','https://unpkg.com']){
+   try{
+    ({FFmpeg}=await import(cdn+'/@ffmpeg/ffmpeg@0.12.10/dist/esm/index.js'));
+    ({toBlobURL}=await import(cdn+'/@ffmpeg/util@0.12.1/dist/esm/index.js'));
+    break;
+   }catch(err){moduleError=err;console.warn('FFmpeg module CDN failed: '+cdn,err);FFmpeg=null;toBlobURL=null;}
   }
+  if(!FFmpeg||!toBlobURL)throw new Error('FFmpeg JavaScript modules could not load from jsDelivr or unpkg. '+(moduleError?.message||''));
   const ff=new FFmpeg();
   ff.on('log',({message})=>{if(message){window.JESUS_LAST_FFMPEG_LOG=message;if(/frame=/.test(message))$('exportBtn').textContent='Rendering…';}});
   ff.on('progress',({progress})=>{$('exportBtn').textContent='Rendering '+Math.max(0,Math.min(99,Math.round(progress*100)))+'%';});
@@ -340,7 +341,7 @@ $('exportBtn').onclick=async()=>{
     const filterOn=(c.filter||'natural')!=='natural'&&mid>=(c.filterFrom??0)&&mid<=(c.filterTo??clipDuration);
     const activeFx=[effectOn?fx:'',filterOn?filterFx:''].filter(Boolean).join(',');
     const seg='[v'+i+'part'+j+']';segmentLabels.push(seg);
-    filters.push(splitLabels[j]+'trim=start='+from.toFixed(3)+':end='+to.toFixed(3)+',setpts=PTS-STARTPTS'+(activeFx?','+activeFx:'')+',__EXPORT_SCALE__,setsar=1,fps=30,settb=1/30,format=yuv420p'+seg);
+    filters.push(splitLabels[j]+'trim=start='+(c.start+from).toFixed(3)+':end='+(c.start+to).toFixed(3)+',setpts=PTS-STARTPTS'+(activeFx?','+activeFx:'')+',__EXPORT_SCALE__,setsar=1,fps=30,settb=AVTB,format=yuv420p'+seg);
    }
    filters.push(segmentLabels.join('')+'concat=n='+segmentCount+':v=1:a=0[v'+i+']');labels.push('[v'+i+']');
    inputs.push('-i',name);
