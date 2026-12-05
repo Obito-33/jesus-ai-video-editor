@@ -227,3 +227,36 @@ body:has(#imageStudio:not([hidden])) .image-top-actions .btn.primary{
 #imageStudio .image-inspector-body .control-group,
 #imageStudio .image-library-item{background:#21152f!important;border-color:#52366b!important;color:#f8f4ff!important}
 #videoApp .tool:hover,#imageStudio .image-tool:hover{border-color:#d4a8ff!important;color:#fff!important}
+
+/* Vertical tool workflow: remove the separate right-side inspector and
+   keep the active tool controls in a full-width panel below the editor row. */
+#videoApp .workspace{
+ display:grid!important;
+ grid-template-columns:minmax(230px,280px) minmax(0,1fr)!important;
+ grid-template-areas:"media preview" "studio studio"!important;
+ align-items:stretch!important;
+ gap:14px!important;
+}
+#videoApp .media-panel{grid-area:media!important;min-width:0!important}
+#videoApp .preview-panel{grid-area:preview!important;min-width:0!important}
+#videoApp #inspectorContent{display:none!important}
+#videoApp .inspector{display:none!important}
+#videoApp .studio-panel,
+#videoApp .tool-workspace,
+#videoApp #studioPanel,
+#videoApp .studio-content{
+ grid-area:studio!important;min-width:0!important;width:100%!important
+}
+#videoApp .left-panel{display:flex!important;flex-direction:column!important;align-items:stretch!important;overflow-y:auto!important}
+#videoApp .left-panel .tool-group-label{display:block!important;margin:16px 12px 7px!important}
+#videoApp .left-panel .tool{display:flex!important;flex-direction:row!important;justify-content:flex-start!important;width:100%!important;min-height:42px!important;text-align:left!important}
+#videoApp .left-panel .tool span{display:inline!important}
+#videoApp .studio-panel .studio-body,
+#videoApp .tool-workspace .studio-body,
+#videoApp #studioPanel .studio-body{display:flex!important;flex-direction:column!important;align-items:stretch!important;gap:14px!important}
+#videoApp .studio-panel .control-group,
+#videoApp .tool-workspace .control-group,
+#videoApp #studioPanel .control-group{display:flex!important;flex-direction:column!important;align-items:stretch!important;width:100%!important}
+@media(max-width:900px){
+ #videoApp .workspace{grid-template-columns:1fr!important;grid-template-areas:"media" "preview" "studio"!important}
+}
