@@ -224,7 +224,7 @@ $('playBtn').onclick=async()=>{
 };
 video.onplay=()=>{$('playBtn').textContent='Ⅱ';};
 video.onpause=()=>{if(!playing)$('playBtn').textContent='▶';};
-video.ontimeupdate=()=>{const c=clips[selectedClip];if(!c)return;updatePreviewLabels();if(playing&&video.currentTime>=c.end-.04){video.pause();if(selectedClip<clips.length-1){selectedClip++;setPreviewForClip(selectedClip,true).catch(()=>{});}else{playing=false;$('playBtn').textContent='▶';}}else if(!playing&&video.currentTime>=c.end){video.pause();video.currentTime=c.end;}};
+video.ontimeupdate=()=>{const c=clips[selectedClip];if(!c)return;updatePreviewLabels();if(playing&&video.currentTime>=c.end-.04){video.pause();}else if(!playing&&video.currentTime>=c.end){video.pause();video.currentTime=c.end;}};
 
 $('seek').oninput=e=>{const c=clips[selectedClip];if(c)video.currentTime=c.start+(+e.target.value);};$('muteBtn').onclick=()=>{video.muted=!video.muted;$('muteBtn').textContent=video.muted?'🔇':'🔊';};
 $('splitBtn').onclick=splitSelected;
@@ -290,10 +290,11 @@ $('exportBtn').onclick=async()=>{
    const inputIndex=clips.length+i,ac=audioClips[i],af=AUDIO_EFFECTS[ac.audioEffect||'clean']?.ff||'';let chain='['+inputIndex+':a]atrim=duration='+outputDuration.toFixed(3)+',asetpts=PTS-STARTPTS'+(af?','+af:'')+(ac.voiceEffect==='deep'?',asetrate=44100*0.82,aresample=44100':ac.voiceEffect==='high'?',asetrate=44100*1.22,aresample=44100':ac.voiceEffect==='robot'?',aecho=0.8:0.88:60:0.4':ac.voiceEffect==='echo'?',aecho=0.8:0.7:80:0.35':'')+',atempo='+Math.max(.5,Math.min(2,ac.speed||1)).toFixed(2)+',volume='+(ac.volume??1);if(ac.fadeIn>0)chain+=',afade=t=in:st=0:d='+Math.min(ac.fadeIn,outputDuration).toFixed(2);if(ac.fadeOut>0)chain+=',afade=t=out:st='+Math.max(0,outputDuration-ac.fadeOut).toFixed(2)+':d='+Math.min(ac.fadeOut,outputDuration).toFixed(2);filters.push(chain+'[a'+i+']');audioLabels.push('[a'+i+']');
   }
   if(audioLabels.length)filters.push(audioLabels.join('')+'amix=inputs='+audioLabels.length+':duration=longest:dropout_transition=2[aout]');
-  const ratio=$('ratio').value,portrait=ratio==='9:16'||ratio==='4:5',square=ratio==='1:1';
+  const ratio=$('ratio').value;
   const size=String(window.JESUS_EXPORT_SIZE||'1080'),fps=exportFrameRate();
   const baseW=size==='4k'?3840:size==='720'?1280:1920,baseH=size==='4k'?2160:size==='720'?720:1080;
-  const w=portrait?Math.round(baseH*9/16):square?baseH:baseW,h=portrait?baseH:square?baseH:baseH;
+  const aspect=ratio==='9:16'?9/16:ratio==='4:5'?4/5:ratio==='1:1'?1:16/9;
+  const w=aspect<1?Math.round(baseH*aspect):baseW,h=aspect<1?baseH:Math.round(baseW/aspect);
   // Apply the selected delivery resolution and frame rate to every video stream.
   for(let i=0;i<clips.length;i++)filters[i]=filters[i].replace('scale=1280:720:force_original_aspect_ratio=decrease,pad=1280:720:(ow-iw)/2:(oh-ih)/2,setsar=1,fps=30,settb=1/30,format=yuv420p','scale='+w+':'+h+':force_original_aspect_ratio=decrease,pad='+w+':'+h+':(ow-iw)/2:(oh-ih)/2,setsar=1,fps='+fps+',settb=AVTB,format=yuv420p');
   if(size==='4k')toast('4K rendering uses substantial memory. Keep clips short if your browser runs out of memory.');
