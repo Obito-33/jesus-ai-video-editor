@@ -186,3 +186,44 @@ body:has(#imageStudio:not([hidden])) .image-top-actions .btn.primary{
 .sticker-timing{display:flex;flex-direction:column;gap:6px;color:#e8daf7;font-size:11px}
 .sticker-timing input{max-width:130px;padding:8px;background:#1d1230;border:1px solid #69468b;color:white;border-radius:7px}
 @media(max-width:620px){.sticker-grid{grid-template-columns:repeat(5,minmax(0,1fr))}}
+
+
+/* Explicitly enforce the electric-purple palette in both editing workspaces,
+   including nested controls that legacy stylesheets may otherwise override. */
+#videoApp,.app#videoApp,.app#videoApp *:not(video):not(canvas),
+#imageStudio,.image-studio,.image-studio *:not(canvas){
+ --accent:#bd83ff;--accent-strong:#8b45cf;--panel-bg:#171024;--panel-line:#52366b;
+}
+#videoApp{background:#0b0712!important;color:#f8f4ff!important}
+#videoApp .workspace{background:#0b0712!important}
+#videoApp .left-panel,#videoApp .media-panel,#videoApp .preview-panel,
+#videoApp .inspector,#videoApp .timeline-panel,#videoApp .timeline-track,
+#videoApp .track-labels,#videoApp .timeline-ruler,#videoApp .timeline-body{
+ background-color:#171024!important;color:#f8f4ff!important;border-color:#52366b!important
+}
+#videoApp .preview-panel{background:radial-gradient(ellipse at 50% 42%,#3a2055 0%,#21132f 55%,#100a18 100%)!important}
+#videoApp .tool,#videoApp .page-tab,#videoApp .effect-chip,#videoApp .filter-chip,
+#videoApp .transition-grid button,#videoApp .studio-tabs button{
+ background-color:#251735!important;color:#eee2ff!important;border-color:#52366b!important
+}
+#videoApp .tool.active,#videoApp .page-tab.active,#videoApp .effect-chip.active,
+#videoApp .filter-chip.active,#videoApp .transition-grid button.active,
+#videoApp .studio-tabs button.active{
+ background:linear-gradient(130deg,#a85be5,#6527a2)!important;color:#fff!important;border-color:#d4a8ff!important
+}
+#videoApp input,#videoApp select,#videoApp textarea,
+#imageStudio input,#imageStudio select,#imageStudio textarea{
+ color:#fff!important;background:#21152f!important;border-color:#674887!important
+}
+#imageStudio{background:#0b0712!important;color:#f8f4ff!important}
+#imageStudio .image-layout{background:#0b0712!important}
+#imageStudio .image-tools,#imageStudio .image-inspector,
+#imageStudio .image-canvas-panel,#imageStudio .image-library{
+ background:linear-gradient(180deg,#1b1129,#100a19)!important;color:#f8f4ff!important;border-color:#52366b!important
+}
+#imageStudio .image-tool{background:#251735!important;color:#eee2ff!important;border-color:#52366b!important}
+#imageStudio .image-tool.active{background:linear-gradient(130deg,#a85be5,#6527a2)!important;color:#fff!important;border-color:#d4a8ff!important}
+#imageStudio .image-canvas-wrap{background:radial-gradient(ellipse at center,#28183a,#09060f 80%)!important}
+#imageStudio .image-inspector-body .control-group,
+#imageStudio .image-library-item{background:#21152f!important;border-color:#52366b!important;color:#f8f4ff!important}
+#videoApp .tool:hover,#imageStudio .image-tool:hover{border-color:#d4a8ff!important;color:#fff!important}
