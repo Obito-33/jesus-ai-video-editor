@@ -349,7 +349,21 @@ $('exportBtn').onclick=async()=>{
  }catch(err){console.error('MP4 export error:',err,'Last FFmpeg log:',window.JESUS_LAST_FFMPEG_LOG);toast('Export failed: '+(err?.message||'unknown rendering error')+'. If the engine cannot load, allow CDN access; if memory runs low, try 720p and shorter clips.');}
  finally{btn.dataset.busy='0';btn.disabled=false;btn.textContent='Export video';}
 };
-document.querySelectorAll('.tool').forEach(b=>b.onclick=()=>{document.querySelectorAll('.tool').forEach(x=>x.classList.remove('active'));b.classList.add('active');const t=b.dataset.tool;if(t==='media')$('mediaPanel').scrollIntoView({behavior:'smooth'});else if(t==='cut'){$('timelineInfo').scrollIntoView({behavior:'smooth',block:'nearest'});if(selectedClip>=0){toast('Move the playhead and use Split at playhead to cut your clip.');}else toast('Add a video to the timeline, then select it to cut or split.');}else if(t==='merge'){const n=clips.length;$('inspectorContent').innerHTML='<div class="studio-banner"><b>CLIP MERGE WORKSPACE</b><small>Join clips in timeline order</small></div><p class="studio-note">'+n+' video clip(s) are currently arranged on your timeline. Drag clips to reorder them. Export MP4 to render them as one merged video.</p><button class="btn primary" id="mergeExport" '+(!n?'disabled':'')+'>Export merged video</button>';$('mergeExport')?.addEventListener('click',()=>$('exportBtn').click());}else if(t==='text'){studioMode='text';showStudio();}else if(t==='stickers'){studioMode='stickers';showStudio();}else if(t==='adjustment'){studioMode='adjustment';showStudio();}else if(t==='audio'){studioMode='audio';showStudio();}else{studioMode=t==='transitions'?'transition':t==='filters'?'filters':'video';showStudio();}});
+/* Progressive disclosure: keep the tool rail grouped and expandable instead of showing every option at once. */
+(()=>{
+ const rail=document.querySelector('#videoApp .left-panel');if(!rail)return;
+ const labels=[...rail.querySelectorAll(':scope > .tool-group-label')];
+ labels.forEach((label,index)=>{
+  const group=document.createElement('details');group.className='tool-category';group.open=index===0;
+  const summary=document.createElement('summary');summary.textContent=label.textContent.trim();group.append(summary);
+  const nodes=[];let next=label.nextElementSibling;
+  while(next&& !next.classList.contains('tool-group-label')&&!next.classList.contains('storage')){
+   const current=next;next=next.nextElementSibling;nodes.push(current);
+  }
+  label.before(group);nodes.forEach(node=>group.append(node));label.remove();
+ });
+})();
+document.querySelectorAll('.tool').forEach(b=>b.onclick=()=>{document.querySelectorAll('.tool').forEach(x=>x.classList.remove('active'));b.classList.add('active');const t=b.dataset.tool;const category=b.closest('.tool-category');if(category)category.open=true;if(t==='media')$('mediaPanel').scrollIntoView({behavior:'smooth'});else if(t==='cut'){$('timelineInfo').scrollIntoView({behavior:'smooth',block:'nearest'});if(selectedClip>=0){toast('Move the playhead and use Split at playhead to cut your clip.');}else toast('Add a video to the timeline, then select it to cut or split.');}else if(t==='merge'){const n=clips.length;$('inspectorContent').innerHTML='<div class="studio-banner"><b>CLIP MERGE WORKSPACE</b><small>Join clips in timeline order</small></div><p class="studio-note">'+n+' video clip(s) are currently arranged on your timeline. Drag clips to reorder them. Export MP4 to render them as one merged video.</p><button class="btn primary" id="mergeExport" '+(!n?'disabled':'')+'>Export merged video</button>';$('mergeExport')?.addEventListener('click',()=>$('exportBtn').click());}else if(t==='text'){studioMode='text';showStudio();}else if(t==='stickers'){studioMode='stickers';showStudio();}else if(t==='adjustment'){studioMode='adjustment';showStudio();}else if(t==='audio'){studioMode='audio';showStudio();}else{studioMode=t==='transitions'?'transition':t==='filters'?'filters':'video';showStudio();}});
 renderTimeline();
 /* Dedicated image editing studio: separate media, state, controls and export */
 let imageItems=[],imageSelected=-1,imageState={brightness:100,contrast:100,saturation:100,warmth:0,hue:0,blur:0,filter:'original',effect:'none',rotation:0,flipX:1,flipY:1,crop:'free',text:'',textSize:54,textColor:'#ffffff'};
