@@ -102,7 +102,14 @@ film:{label:'Film Grain',css:'contrast(1.08) saturate(.9)',ff:k=>'noise=alls='+(
  bleach:{label:'Bleach Bypass',css:'grayscale(.55) contrast(1.35) saturate(.7)',ff:k=>'hue=s='+(1-.55*k).toFixed(2)+',eq=contrast='+(1+.35*k).toFixed(2)},
  hazy:{label:'Hazy Light',css:'brightness(1.13) contrast(.9) saturate(1.12)',ff:k=>'gblur=sigma='+(0.2+.7*k).toFixed(2)+',eq=brightness='+(0.04+.06*k).toFixed(2)+':contrast=.92'}
 };
-function applyClipEffect(c){const effect=EFFECTS[c.effect||'none'],filter=FILTER_PRESETS[c.filter||'natural'];if(video.src===assets[c.asset]?.url)video.style.filter=[effect?.css||'none',filter?.css||'none'].filter(x=>x!=='none').join(' ')||'none';}
+function applyClipEffect(c){
+ const effect=EFFECTS[c.effect||'none'],filter=FILTER_PRESETS[c.filter||'natural'];
+ const t=Math.max(0,(Number(video.currentTime)||c.start)-c.start),duration=Math.max(.05,c.end-c.start);
+ const inRange=(from,to)=>t>=(Number(from)||0)&&t<=Math.min(duration,Number.isFinite(Number(to))?Number(to):duration);
+ const effectOn=(c.effect||'none')==='none'||inRange(c.effectFrom,c.effectTo??duration);
+ const filterOn=(c.filter||'natural')==='natural'||inRange(c.filterFrom,c.filterTo??duration);
+ if(video.src===assets[c.asset]?.url)video.style.filter=[effectOn?(effect?.css||'none'):'none',filterOn?(filter?.css||'none'):'none'].filter(x=>x!=='none').join(' ')||'none';
+}
 function showInspector(){const c=clips[selectedClip];if(!c){$('inspectorContent').innerHTML='<div class="inspector-empty">Select a video clip to edit its trim, effects, speed and volume.</div>';return;}const a=assets[c.asset];c.effect=c.effect||'none';c.intensity=c.intensity??75;$('inspectorContent').innerHTML='<div class="control-group"><label>Selected clip</label><b>'+esc(a.name)+'</b></div><div class="control-group"><label>Clip in · <span id="inVal">'+fmt(c.start)+'</span></label><input id="trimStart" type="range" min="0" max="'+a.duration+'" step=".05" value="'+c.start+'"></div><div class="control-group"><label>Clip out · <span id="outVal">'+fmt(c.end)+'</span></label><input id="trimEnd" type="range" min="0" max="'+a.duration+'" step=".05" value="'+c.end+'"></div><div class="control-group"><label>Playback speed</label><select id="speed"><option value=".25">0.25×</option><option value=".5">0.5×</option><option value="1" selected>1× Normal</option><option value="1.5">1.5×</option><option value="2">2×</option></select></div><div class="control-group"><label>Volume</label><input id="volume" type="range" min="0" max="1" step=".05" value="1"></div><div class="control-group"><label>Overlay text</label><input id="overlayInput" type="text" placeholder="Add title or caption" value="'+esc(overlayText)+'"></div><div class="control-group"><button class="btn ghost" id="resetTrim">Reset this clip trim</button></div>';
 $('trimStart').oninput=e=>{c.start=Math.min(+e.target.value,c.end-.05);$('inVal').textContent=fmt(c.start);if(video.src===a.url)video.currentTime=c.start;renderTimeline();};$('trimEnd').oninput=e=>{c.end=Math.max(+e.target.value,c.start+.05);$('outVal').textContent=fmt(c.end);renderTimeline();};$('speed').onchange=e=>video.playbackRate=+e.target.value;$('volume').oninput=e=>video.volume=+e.target.value;$('overlayInput').oninput=e=>{overlayText=e.target.value;prepareTextOverlay();if(textItems.length)textItems[textItems.length-1].label=overlayText||'Text';else if(overlayText){const start=playheadTime();textItems.push({label:overlayText,start,end:start+3});}renderTimeline();};$('resetTrim').onclick=()=>{c.start=0;c.end=a.duration;setPreviewForClip(selectedClip);};applyClipEffect(c);}
 
@@ -185,12 +192,16 @@ function showStudio(){
   body.innerHTML='<p class="studio-note">Choose an audio clip on the AUDIO 1 timeline track to open its sound controls. Import music or voice recordings from Media.</p>';
  }else if(studioMode==='filters'){
   const c=clips[selectedClip];
-  body.innerHTML='<div class="control-group"><label>Color filters · choose one preset</label><div class="filter-grid">'+Object.entries(FILTER_PRESETS).map(([k,v])=>'<button class="filter-chip '+((c?.filter||'natural')===k?'active':'')+'" data-filter="'+k+'"><span class="filter-swatch swatch-'+k+'"></span>'+v.label+'</button>').join('')+'</div></div><div class="studio-note">Filters are separate from creative effects. Select a clip to apply a color look; the selected filter is included in MP4 export.</div>';
-  document.querySelectorAll('[data-filter]').forEach(b=>b.onclick=()=>{if(!c){toast('Select a video clip first.');return;}c.filter=b.dataset.filter;if(c.filter!=='natural'){const start=timelineStart(selectedClip);filterItems.push({label:FILTER_PRESETS[c.filter].label,start,end:start+(c.end-c.start)});}applyClipEffect(c);renderTimeline();showStudio();});
+  const duration=c?Math.max(.05,c.end-c.start):1;if(c){c.filterFrom=c.filterFrom??0;c.filterTo=c.filterTo??duration;}
+  body.innerHTML='<div class="control-group"><label>Color filters · choose one preset</label><div class="filter-grid">'+Object.entries(FILTER_PRESETS).map(([k,v])=>'<button class="filter-chip '+((c?.filter||'natural')===k?'active':'')+'" data-filter="'+k+'"><span class="filter-swatch swatch-'+k+'"></span>'+v.label+'</button>').join('')+'</div></div>'+(c?'<div class="control-group timing-group"><label>Apply from · <b id="filterFromVal">'+c.filterFrom.toFixed(2)+'</b>s</label><input id="filterFrom" type="range" min="0" max="'+duration+'" step=".05" value="'+c.filterFrom+'"><label>Apply until · <b id="filterToVal">'+c.filterTo.toFixed(2)+'</b>s</label><input id="filterTo" type="range" min="0" max="'+duration+'" step=".05" value="'+c.filterTo+'"></div>':'')+'<div class="studio-note">Choose a clip, select a look, then set the exact section of that clip where the filter should appear. The filter range is visible on the timeline and included in supported MP4 export.</div>';
+  document.querySelectorAll('[data-filter]').forEach(b=>b.onclick=()=>{if(!c){toast('Select a video clip first.');return;}c.filter=b.dataset.filter;applyClipEffect(c);renderTimeline();showStudio();});
+  if(c){$('filterFrom').oninput=e=>{c.filterFrom=Math.min(+e.target.value,c.filterTo-.05);$('filterFromVal').textContent=c.filterFrom.toFixed(2);applyClipEffect(c);};$('filterTo').oninput=e=>{c.filterTo=Math.max(+e.target.value,c.filterFrom+.05);$('filterToVal').textContent=c.filterTo.toFixed(2);applyClipEffect(c);};}
  }else{
   const c=clips[selectedClip];
-  body.innerHTML='<div class="control-group"><label>Video looks & filters</label><div class="effect-grid">'+Object.entries(EFFECTS).map(([k,v])=>'<button class="effect-chip '+((c?.effect||'none')===k?'active':'')+'" data-studiofx="'+k+'">'+v.label+'</button>').join('')+'</div></div><div class="control-group"><label>Effect strength · <span id="studioIntensity">'+(c?.intensity??75)+'%</span></label><input id="studioStrength" type="range" min="0" max="100" value="'+(c?.intensity??75)+'" '+(!c?'disabled':'')+'></div><div class="studio-note">Select a clip first. Filters are stored per clip and included in supported MP4 exports.</div>';
-  document.querySelectorAll('[data-studiofx]').forEach(b=>b.onclick=()=>{if(!c){toast('Select a video clip first.');return;}c.effect=b.dataset.studiofx;c.intensity=c.intensity??75;if(c.effect!=='none'){const start=timelineStart(selectedClip);effectItems.push({label:EFFECTS[c.effect].label,start,end:start+(c.end-c.start)});}applyClipEffect(c);renderTimeline();showStudio();});
+  const duration=c?Math.max(.05,c.end-c.start):1;if(c){c.effectFrom=c.effectFrom??0;c.effectTo=c.effectTo??duration;}
+  body.innerHTML='<div class="control-group"><label>Video effects · choose one</label><div class="effect-grid">'+Object.entries(EFFECTS).map(([k,v])=>'<button class="effect-chip '+((c?.effect||'none')===k?'active':'')+'" data-studiofx="'+k+'">'+v.label+'</button>').join('')+'</div></div><div class="control-group"><label>Effect strength · <span id="studioIntensity">'+(c?.intensity??75)+'%</span></label><input id="studioStrength" type="range" min="0" max="100" value="'+(c?.intensity??75)+'" '+(!c?'disabled':'')+'></div>'+(c?'<div class="control-group timing-group"><label>Effect starts · <b id="effectFromVal">'+c.effectFrom.toFixed(2)+'</b>s</label><input id="effectFrom" type="range" min="0" max="'+duration+'" step=".05" value="'+c.effectFrom+'"><label>Effect ends · <b id="effectToVal">'+c.effectTo.toFixed(2)+'</b>s</label><input id="effectTo" type="range" min="0" max="'+duration+'" step=".05" value="'+c.effectTo+'"></div>':'')+'<div class="studio-note">Select a clip, choose an effect and set when it starts and ends. Timing is relative to the selected clip.</div>';
+  document.querySelectorAll('[data-studiofx]').forEach(b=>b.onclick=()=>{if(!c){toast('Select a video clip first.');return;}c.effect=b.dataset.studiofx;c.intensity=c.intensity??75;applyClipEffect(c);renderTimeline();showStudio();});
+  if(c){$('effectFrom').oninput=e=>{c.effectFrom=Math.min(+e.target.value,c.effectTo-.05);$('effectFromVal').textContent=c.effectFrom.toFixed(2);applyClipEffect(c);};$('effectTo').oninput=e=>{c.effectTo=Math.max(+e.target.value,c.effectFrom+.05);$('effectToVal').textContent=c.effectTo.toFixed(2);applyClipEffect(c);};}
   $('studioStrength').oninput=e=>{if(!c)return;c.intensity=+e.target.value;$('studioIntensity').textContent=c.intensity+'%';applyClipEffect(c);};
  }
 }
@@ -224,7 +235,7 @@ $('playBtn').onclick=async()=>{
 };
 video.onplay=()=>{$('playBtn').textContent='Ⅱ';};
 video.onpause=()=>{if(!playing)$('playBtn').textContent='▶';};
-video.ontimeupdate=()=>{const c=clips[selectedClip];if(!c)return;updatePreviewLabels();if(playing&&video.currentTime>=c.end-.04){video.pause();}else if(!playing&&video.currentTime>=c.end){video.pause();video.currentTime=c.end;}};
+video.ontimeupdate=()=>{const c=clips[selectedClip];if(!c)return;applyClipEffect(c);updatePreviewLabels();if(playing&&video.currentTime>=c.end-.04){video.pause();}else if(!playing&&video.currentTime>=c.end){video.pause();video.currentTime=c.end;}};
 
 $('seek').oninput=e=>{const c=clips[selectedClip];if(c)video.currentTime=c.start+(+e.target.value);};$('muteBtn').onclick=()=>{video.muted=!video.muted;$('muteBtn').textContent=video.muted?'🔇':'🔊';};
 $('splitBtn').onclick=splitSelected;
@@ -245,10 +256,17 @@ async function getFFmpeg(){
  if(ffmpegInstance)return ffmpegInstance;
  if(!ffmpegLoading)ffmpegLoading=(async()=>{
   toast('Loading MP4 export engine (first load may take a minute)…');
-  const {FFmpeg}=await import('https://cdn.jsdelivr.net/npm/@ffmpeg/ffmpeg@0.12.10/dist/esm/index.js');
-  const {toBlobURL}=await import('https://cdn.jsdelivr.net/npm/@ffmpeg/util@0.12.1/dist/esm/index.js');
+  let FFmpeg,toBlobURL;
+  try{
+   ({FFmpeg}=await import('https://cdn.jsdelivr.net/npm/@ffmpeg/ffmpeg@0.12.10/dist/esm/index.js'));
+   ({toBlobURL}=await import('https://cdn.jsdelivr.net/npm/@ffmpeg/util@0.12.1/dist/esm/index.js'));
+  }catch(primaryError){
+   console.warn('jsDelivr FFmpeg loader failed; trying unpkg.',primaryError);
+   ({FFmpeg}=await import('https://unpkg.com/@ffmpeg/ffmpeg@0.12.10/dist/esm/index.js'));
+   ({toBlobURL}=await import('https://unpkg.com/@ffmpeg/util@0.12.1/dist/esm/index.js'));
+  }
   const ff=new FFmpeg();
-  ff.on('log',({message})=>{if(message&&/frame=/.test(message))$('exportBtn').textContent='Rendering…';});
+  ff.on('log',({message})=>{if(message){window.JESUS_LAST_FFMPEG_LOG=message;if(/frame=/.test(message))$('exportBtn').textContent='Rendering…';}});
   ff.on('progress',({progress})=>{$('exportBtn').textContent='Rendering '+Math.max(0,Math.min(99,Math.round(progress*100)))+'%';});
   const base='https://cdn.jsdelivr.net/npm/@ffmpeg/core@0.12.6/dist/umd';
   await ff.load({coreURL:await toBlobURL(base+'/ffmpeg-core.js','text/javascript'),wasmURL:await toBlobURL(base+'/ffmpeg-core.wasm','application/wasm')});
@@ -304,11 +322,15 @@ $('exportBtn').onclick=async()=>{
   if(audioLabels.length)args.push('-c:a','aac','-b:a','192k');
   args.push('tamil-pasanga-vtc-video.mp4');
   toast('Rendering your edited MP4…');
-  await ff.exec(args);
-  const data=await ff.readFile('tamil-pasanga-vtc-video.mp4'),blob=new Blob([data.buffer],{type:'video/mp4'}),url=URL.createObjectURL(blob),link=document.createElement('a');
+  try{await ff.deleteFile('tamil-pasanga-vtc-video.mp4');}catch(_){}
+  const exitCode=await ff.exec(args);
+  if(exitCode!==0)throw new Error('FFmpeg render stopped with code '+exitCode+'. '+(window.JESUS_LAST_FFMPEG_LOG||'Check browser console for FFmpeg details.'));
+  const data=await ff.readFile('tamil-pasanga-vtc-video.mp4');
+  if(!data||!data.length)throw new Error('The renderer finished but produced an empty MP4 file.');
+  const blob=new Blob([data.buffer],{type:'video/mp4'}),url=URL.createObjectURL(blob),link=document.createElement('a');
   link.href=url;link.download='tamil-pasanga-vtc-video.mp4';link.click();setTimeout(()=>URL.revokeObjectURL(url),60000);
   toast('MP4 export complete!'); 
- }catch(err){console.error(err);toast('Export failed: '+(err?.message||'unknown rendering error')+'. Try MP4 H.264, shorter clips, or 720p.');}
+ }catch(err){console.error('MP4 export error:',err,'Last FFmpeg log:',window.JESUS_LAST_FFMPEG_LOG);toast('Export failed: '+(err?.message||'unknown rendering error')+'. If the engine cannot load, allow CDN access; if memory runs low, try 720p and shorter clips.');}
  finally{btn.dataset.busy='0';btn.disabled=false;btn.textContent='Export video';}
 };
 document.querySelectorAll('.tool').forEach(b=>b.onclick=()=>{document.querySelectorAll('.tool').forEach(x=>x.classList.remove('active'));b.classList.add('active');const t=b.dataset.tool;if(t==='media')$('mediaPanel').scrollIntoView({behavior:'smooth'});else if(t==='cut'){$('timelineInfo').scrollIntoView({behavior:'smooth',block:'nearest'});if(selectedClip>=0){toast('Move the playhead and use Split at playhead to cut your clip.');}else toast('Add a video to the timeline, then select it to cut or split.');}else if(t==='merge'){const n=clips.length;$('inspectorContent').innerHTML='<div class="studio-banner"><b>CLIP MERGE WORKSPACE</b><small>Join clips in timeline order</small></div><p class="studio-note">'+n+' video clip(s) are currently arranged on your timeline. Drag clips to reorder them. Export MP4 to render them as one merged video.</p><button class="btn primary" id="mergeExport" '+(!n?'disabled':'')+'>Export merged video</button>';$('mergeExport')?.addEventListener('click',()=>$('exportBtn').click());}else if(t==='text'){studioMode='text';showStudio();}else if(t==='stickers'){studioMode='stickers';showStudio();}else if(t==='adjustment'){studioMode='adjustment';showStudio();}else if(t==='audio'){studioMode='audio';showStudio();}else{studioMode=t==='transitions'?'transition':t==='filters'?'filters':'video';showStudio();}});
