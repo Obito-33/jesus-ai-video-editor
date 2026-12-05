@@ -159,7 +159,16 @@ const TRANSITIONS=[
  ['fade','Fade'],['dissolve','Cross Dissolve'],['wipeleft','Wipe Left'],['wiperight','Wipe Right'],['wipeup','Wipe Up'],['wipedown','Wipe Down'],['slideleft','Slide Left'],['slideright','Slide Right'],['slideup','Slide Up'],['slidedown','Slide Down'],['smoothleft','Smooth Left'],['smoothright','Smooth Right'],['smoothup','Smooth Up'],['smoothdown','Smooth Down'],['radial','Radial'],['pixelize','Pixelize'],['diagtl','Diagonal TL'],['diagtr','Diagonal TR'],['diagbl','Diagonal BL'],['diagbr','Diagonal BR'],['hblur','Horizontal Blur'],['zoomin','Zoom In'],['fadeblack','Fade Through Black'],['fadewhite','Fade Through White'],['fadegrays','Fade Through Grey'],['distance','Distance'],['circleopen','Circle Open'],['circleclose','Circle Close']
 ];
 function ensureStickerLayer(){const stage=$('stage');stage.style.position='relative';let layer=$('stickerLayer');if(!layer){layer=document.createElement('div');layer.id='stickerLayer';layer.style.cssText='position:absolute;inset:0;z-index:8;pointer-events:none;overflow:hidden;';stage.appendChild(layer);}return layer;}
-function renderStickerLayer(){const layer=ensureStickerLayer();layer.innerHTML='';stickerItems.forEach((item,i)=>{const node=document.createElement('span');node.textContent=typeof item==='string'?item:item.value;node.style.cssText='position:absolute;left:'+(20+(i%4)*20)+'%;top:'+(25+(Math.floor(i/4)%3)*22)+'%;transform:translate(-50%,-50%);font-size:clamp(28px,6vw,64px);line-height:1;filter:drop-shadow(0 3px 5px #0009);';layer.appendChild(node);});}
+function renderStickerLayer(){
+ const layer=ensureStickerLayer();layer.innerHTML='';
+ const now=Math.max(0,Number(video.currentTime)||0);
+ stickerItems.forEach((item,i)=>{
+  if(item.start!=null&&(now<item.start||now>(item.end??item.start+3)))return;
+  const node=document.createElement('span');node.textContent=typeof item==='string'?item:item.value;
+  node.style.cssText='position:absolute;left:'+(item.x??(18+(i%5)*16))+'%;top:'+(item.y??(22+(Math.floor(i/5)%4)*18))+'%;transform:translate(-50%,-50%);font-size:clamp(30px,6vw,76px);line-height:1;filter:drop-shadow(0 3px 7px #000b);pointer-events:none;user-select:none;';
+  layer.appendChild(node);
+ });
+}
 function prepareTextOverlay(){const node=$('textOverlay');node.style.cssText='position:absolute;left:50%;top:82%;transform:translate(-50%,-50%);z-index:7;max-width:90%;text-align:center;white-space:pre-wrap;pointer-events:none;color:#fff;font-size:44px;font-weight:800;text-shadow:0 2px 8px #000;';node.textContent=overlayText;}
 
 function showStudio(){
@@ -177,9 +186,20 @@ function showStudio(){
   body.innerHTML='<div class="control-group"><label>Text / title</label><input id="studioTextInput" type="text" placeholder="Type your title" value="'+esc(overlayText)+'"></div><div class="control-group"><label>Text colour</label><input id="studioTextColor" type="color" value="#ffffff"></div><div class="control-group"><label>Text size</label><input id="studioTextSize" type="range" min="16" max="96" value="44"></div>';
   $('studioTextInput').oninput=e=>{overlayText=e.target.value;prepareTextOverlay();};$('studioTextColor').oninput=e=>$('textOverlay').style.color=e.target.value;$('studioTextSize').oninput=e=>$('textOverlay').style.fontSize=e.target.value+'px';
  }else if(studioMode==='stickers'){
-  const stickerSet=['⭐','🔥','❤️','⚡','✨','👑','🎬','🚀','💥','🌟','🎵','🏆'];
-  body.innerHTML='<div class="control-group"><label>Choose a sticker</label><div class="effect-grid">'+stickerSet.map((s,i)=>'<button class="effect-chip" data-sticker="'+i+'" style="font-size:24px">'+s+'</button>').join('')+'</div></div><button class="btn ghost" id="clearStickers">Clear stickers</button>';
-  const layer=ensureStickerLayer();renderStickerLayer();document.querySelectorAll('[data-sticker]').forEach(b=>b.onclick=()=>{const value=stickerSet[+b.dataset.sticker],start=playheadTime();stickerItems.push({label:value,value,start,end:start+3});renderStickerLayer();renderTimeline();toast('Sticker added to preview and sticker track.');});$('clearStickers').onclick=()=>{stickerItems=[];renderStickerLayer();toast('Stickers cleared.');};
+  const packs={
+   'Popular':['⭐','🔥','❤️','⚡','✨','👑','🎬','🚀','💥','🌟','🎵','🏆','💯','😍','🥳','👏','👍','💖','💫','🎉','🫶','🤩','😎','💎'],
+   'Emotions':['😀','😂','🥹','😍','😘','😎','😭','😡','🤔','😴','🥰','🤯','😱','🤗','🙌','🙏','💪','🤝','🫡','🥺','😇','😈','🤩','😜'],
+   'Fashion':['👗','👚','👕','👖','🧥','🥻','👘','🧢','👒','🎩','👑','👠','👟','🥾','👜','👛','💍','💄','🕶️','🧣','🧤','🎀','🪭','🪡'],
+   'Love':['❤️','🩷','🧡','💛','💚','💙','💜','🖤','🤍','🤎','💘','💝','💞','💕','💓','💗','💖','💟','💌','🌹','🌷','💐','🫶','💋'],
+   'Arrows & Shapes':['➡️','⬅️','⬆️','⬇️','↗️','↘️','↙️','↖️','⭕','❌','✅','❗','❓','⭐','🔻','🔺','💠','🔷','🔶','🟣','🟡','🟢','🔴','⚫'],
+   'Travel & Fun':['🚗','🏎️','🏍️','🚲','✈️','🚀','🚁','🚢','🌍','🏖️','⛰️','🌈','☀️','🌙','⚽','🏏','🎮','🎧','🎤','🎸','🎂','🎁','🎊','🎈']
+  };
+  const cats=Object.keys(packs);
+  body.innerHTML='<div class="sticker-library"><div class="sticker-library-head"><b>Sticker Library</b><small>Choose a sticker · appears at the playhead</small></div><div class="sticker-categories">'+cats.map((c,i)=>'<button class="sticker-category '+(!i?'active':'')+'" data-sticker-cat="'+i+'">'+c+'</button>').join('')+'</div><div class="sticker-grid" id="stickerGrid"></div><div class="sticker-timing"><label>Sticker duration (seconds)</label><input id="stickerDuration" type="number" min="0.2" max="120" step="0.5" value="3"></div><button class="btn ghost" id="clearStickers">Remove all stickers</button></div>';
+  const drawPack=(cat)=>{const grid=$('stickerGrid');grid.innerHTML=packs[cats[cat]].map((s,i)=>'<button class="sticker-choice" data-sticker-value="'+encodeURIComponent(s)+'" title="Add '+s+'">'+s+'</button>').join('');grid.querySelectorAll('[data-sticker-value]').forEach(b=>b.onclick=()=>{const value=decodeURIComponent(b.dataset.stickerValue),start=playheadTime(),duration=Math.max(.2,Math.min(120,Number($('stickerDuration').value)||3));stickerItems.push({label:value,value,start,end:start+duration,x:50,y:50});renderStickerLayer();renderTimeline();toast('Sticker added at the playhead.');});};
+  body.querySelectorAll('[data-sticker-cat]').forEach(b=>b.onclick=()=>{body.querySelectorAll('[data-sticker-cat]').forEach(x=>x.classList.toggle('active',x===b));drawPack(+b.dataset.stickerCat);});
+  drawPack(0);ensureStickerLayer();renderStickerLayer();
+  $('clearStickers').onclick=()=>{stickerItems=[];renderStickerLayer();renderTimeline();toast('All stickers removed.');};
  }else if(studioMode==='adjustment'){
   const c=clips[selectedClip];body.innerHTML='<div class="control-group"><label>Brightness</label><input id="adjBright" type="range" min="50" max="150" value="100"></div><div class="control-group"><label>Contrast</label><input id="adjContrast" type="range" min="50" max="150" value="100"></div><div class="control-group"><label>Saturation</label><input id="adjSaturation" type="range" min="0" max="200" value="100"></div><p class="studio-note">Adjust the selected clip preview.</p>';
   ['adjBright','adjContrast','adjSaturation'].forEach(id=>$(id).oninput=()=>{if(!c)return;video.style.filter='brightness('+$('adjBright').value+'%) contrast('+$('adjContrast').value+'%) saturate('+$('adjSaturation').value+'%)';});
