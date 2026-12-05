@@ -284,7 +284,11 @@ $('exportBtn').onclick=async()=>{
   for(let i=0;i<clips.length;i++){
    const c=clips[i],a=assets[c.asset],ext=(a.file.name.split('.').pop()||'mp4').replace(/[^a-z0-9]/gi,'').toLowerCase();
    const name='video_'+i+'.'+ext;await ff.writeFile(name,new Uint8Array(await a.file.arrayBuffer()));names.push(name);
-   const fx=EFFECTS[c.effect||'none']?.ff((c.intensity??75)/100)||'',filterFx=FILTER_PRESETS[c.filter||'natural']?.ff||'',visualFx=[fx,filterFx].filter(Boolean).join(',');filters.push('['+i+':v]trim=start='+c.start.toFixed(3)+':end='+c.end.toFixed(3)+',setpts=PTS-STARTPTS'+(visualFx?','+visualFx:'')+',scale=1280:720:force_original_aspect_ratio=decrease,pad=1280:720:(ow-iw)/2:(oh-ih)/2,setsar=1,fps=30,settb=1/30,format=yuv420p[v'+i+']');labels.push('[v'+i+']');
+   const fx=EFFECTS[c.effect||'none']?.ff((c.intensity??75)/100)||'',filterFx=FILTER_PRESETS[c.filter||'natural']?.ff||'';
+   const clipDuration=Math.max(.05,c.end-c.start);
+   const withTiming=(chain,from,to)=>chain?chain.split(',').map(part=>part+':enable=\\'between(t,'+Math.max(0,Number(from)||0).toFixed(3)+','+Math.min(clipDuration,Number.isFinite(Number(to))?Number(to):clipDuration).toFixed(3)+')\\'').join(','):'';
+   const visualFx=[withTiming(fx,c.effectFrom??0,c.effectTo??clipDuration),withTiming(filterFx,c.filterFrom??0,c.filterTo??clipDuration)].filter(Boolean).join(',');
+   filters.push('['+i+':v]trim=start='+c.start.toFixed(3)+':end='+c.end.toFixed(3)+',setpts=PTS-STARTPTS'+(visualFx?','+visualFx:'')+',scale=1280:720:force_original_aspect_ratio=decrease,pad=1280:720:(ow-iw)/2:(oh-ih)/2,setsar=1,fps=30,settb=1/30,format=yuv420p[v'+i+']');labels.push('[v'+i+']');
    inputs.push('-i',name);
   }
   let outputDuration=clips[0].end-clips[0].start;
