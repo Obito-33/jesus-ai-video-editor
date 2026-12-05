@@ -479,3 +479,9 @@ body:has(#videoApp:not([hidden])) #videoApp .tool-category>.tool{margin:0!import
   flex-direction:row!important;flex-wrap:wrap!important;max-width:100%!important
  }
 }
+
+@media(min-width:761px){
+ body:has(#videoApp:not([hidden])) #videoApp.app{
+  grid-template-columns:132px minmax(0,1fr)!important
+ }
+}
