@@ -5,6 +5,13 @@ const fmt=s=>{s=Math.max(0,Number(s)||0);return String(Math.floor(s/60)).padStar
 const toast=s=>{let t=$('toast');t.textContent=s;t.classList.add('show');clearTimeout(toast.timer);toast.timer=setTimeout(()=>t.classList.remove('show'),2400)};
 const totalDuration=()=>clips.reduce((n,c)=>n+c.end-c.start,0);
 const timelineStart=i=>clips.slice(0,i).reduce((n,c)=>n+c.end-c.start,0);
+const exportFrameRate=()=>Math.max(1,Math.min(60,Number(window.JESUS_EXPORT_FPS)||30));
+const transitionFrameDuration=()=>1/exportFrameRate();
+function maxAvailableTransitionDuration(){
+ if(clips.length<2)return Infinity;
+ const frame=transitionFrameDuration();
+ return Math.max(0,Math.min(...clips.slice(1).map((clip,i)=>Math.min(clips[i].end-clips[i].start,clip.end-clip.start)-frame)));
+}
 function importFiles(list){[...list].forEach(file=>{if(!/^(video|audio|image)\//.test(file.type))return;const a={file,url:URL.createObjectURL(file),name:file.name,type:file.type,duration:0};assets.push(a);const index=assets.length-1;if(file.type.startsWith('video/')){const probe=document.createElement('video');probe.preload='metadata';probe.src=a.url;probe.onloadedmetadata=()=>{a.duration=Number.isFinite(probe.duration)?probe.duration:0;renderAssets();addAssetToTimeline(index);};}else if(file.type.startsWith('audio/')){const probe=new Audio();probe.src=a.url;probe.onloadedmetadata=()=>{a.duration=probe.duration;renderAssets();};}renderAssets();});}
 function previewImportedAsset(i){const a=assets[i];if(!a||!a.type.startsWith('video/'))return;stopPlayback();selectedAsset=i;selectedClip=-1;video.pause();video.style.display='block';$('emptyState').style.display='none';if(video.dataset.assetUrl!==a.url){video.src=a.url;video.dataset.assetUrl=a.url;video.load();}video.currentTime=0;$('previewStatus').textContent='Previewing · '+a.name;$('currentTime').textContent='00:00';$('duration').textContent=fmt(a.duration);$('inspectorContent').innerHTML='<div class="studio-banner"><b>READY TO EDIT</b><small>'+esc(a.name)+'</small></div><p class="studio-note">Preview your imported video here. When you are ready, choose <b>Add to timeline</b> in the Media Library to start editing.</p>';$('playBtn').textContent='▶';renderAssets();}
 function renderAssets(){$('assetList').innerHTML=assets.map((a,i)=>'<div class="asset '+(selectedAsset===i?'selected':'')+'" data-i="'+i+'"><button class="asset-remove" data-remove-asset="'+i+'" title="Remove from media library" aria-label="Remove '+esc(a.name)+'">×</button><div class="asset-thumb">'+(a.type.startsWith('video/')?'▶':a.type.startsWith('audio/')?'♫':'▧')+'</div><div class="asset-name" title="'+esc(a.name)+'">'+esc(a.name)+'</div><div class="asset-type">'+(a.duration?fmt(a.duration):a.type.split('/')[0])+'</div><button class="asset-add" data-add-asset="'+i+'">'+(a.type.startsWith('image/')?'Open image':'＋ Add to timeline')+'</button></div>').join('');document.querySelectorAll('[data-remove-asset]').forEach(el=>el.onclick=e=>{e.stopPropagation();removeAsset(+el.dataset.removeAsset);});document.querySelectorAll('[data-add-asset]').forEach(el=>el.onclick=e=>{e.stopPropagation();addAssetToTimeline(+el.dataset.addAsset);});document.querySelectorAll('.asset[data-i]').forEach(el=>el.addEventListener('click',()=>previewImportedAsset(+el.dataset.i)));}
@@ -170,8 +177,10 @@ function showStudio(){
   const c=clips[selectedClip];body.innerHTML='<div class="control-group"><label>Brightness</label><input id="adjBright" type="range" min="50" max="150" value="100"></div><div class="control-group"><label>Contrast</label><input id="adjContrast" type="range" min="50" max="150" value="100"></div><div class="control-group"><label>Saturation</label><input id="adjSaturation" type="range" min="0" max="200" value="100"></div><p class="studio-note">Adjust the selected clip preview.</p>';
   ['adjBright','adjContrast','adjSaturation'].forEach(id=>$(id).oninput=()=>{if(!c)return;video.style.filter='brightness('+$('adjBright').value+'%) contrast('+$('adjContrast').value+'%) saturate('+$('adjSaturation').value+'%)';});
  }else if(studioMode==='transition'){
-  body.innerHTML='<div class="control-group"><label>Transition between every clip</label><div class="transition-grid">'+TRANSITIONS.map(([k,v])=>'<button class="effect-chip '+(projectTransition===k?'active':'')+'" data-transition="'+k+'">'+v+'</button>').join('')+'</div></div><div class="control-group"><label>Transition duration (seconds) · <span id="transVal">'+transitionDuration.toFixed(1)+'</span>s</label><input id="transDuration" type="number" min="0.05" step="0.05" value="'+transitionDuration+'"></div><p class="studio-note">Applied between adjacent clips during MP4 export. No arbitrary 2-second limit: duration is constrained by the actual length of the neighboring clips.</p>';
-  document.querySelectorAll('[data-transition]').forEach(b=>b.onclick=()=>{projectTransition=b.dataset.transition;{const at=selectedClip>=0?timelineStart(Math.min(clips.length-1,selectedClip+1)):0;transitionItems.push({label:TRANSITIONS.find(x=>x[0]===projectTransition)?.[1]||projectTransition,start:Math.max(0,at-transitionDuration/2),end:at+transitionDuration/2});}renderTimeline();showStudio();});$('transDuration').oninput=e=>{transitionDuration=Math.max(0.1,Math.min(1.5,Number(e.target.value)||0.6));$('transVal').textContent=transitionDuration.toFixed(1);};
+  body.innerHTML='<div class="control-group"><label>Transition between every adjacent clip</label><div class="transition-grid">'+TRANSITIONS.map(([k,v])=>'<button class="effect-chip '+(projectTransition===k?'active':'')+'" data-transition="'+k+'">'+v+'</button>').join('')+'</div></div><div class="control-group"><label>Transition duration (seconds) · <span id="transVal">'+transitionDuration.toFixed(2)+'</span>s</label><input id="transDuration" type="number" min="0.03" step="0.05" value="'+transitionDuration+'"></div><p class="studio-note">The selected FFmpeg transition is rendered between adjacent clips in MP4 export. Duration is limited by the shortest neighbouring clip (minus one frame). Live timeline playback currently uses hard cuts.</p>';
+  const transInput=$('transDuration'),minTransition=transitionFrameDuration(),maxTransition=maxAvailableTransitionDuration();transInput.min=minTransition.toFixed(3);if(Number.isFinite(maxTransition))transInput.max=maxTransition.toFixed(3);
+  document.querySelectorAll('[data-transition]').forEach(b=>b.onclick=()=>{projectTransition=b.dataset.transition;{const at=selectedClip>=0?timelineStart(Math.min(clips.length-1,selectedClip+1)):0;transitionItems.push({label:TRANSITIONS.find(x=>x[0]===projectTransition)?.[1]||projectTransition,start:Math.max(0,at-transitionDuration/2),end:at+transitionDuration/2});}renderTimeline();showStudio();});
+  transInput.onchange=e=>{const requested=Number(e.target.value),max=maxAvailableTransitionDuration(),min=transitionFrameDuration();if(!Number.isFinite(requested)||requested<=0){e.target.value=transitionDuration.toFixed(2);return toast('Enter a valid transition duration.');}if(Number.isFinite(max)&&max<min)return toast('The neighbouring clips are too short for a transition at the selected frame rate.');transitionDuration=Math.max(min,Math.min(requested,max));e.target.value=transitionDuration.toFixed(2);$('transVal').textContent=transitionDuration.toFixed(2);if(transitionDuration<requested)toast('Duration limited to '+transitionDuration.toFixed(2)+'s by the shortest neighbouring clip.');};
  }else if(studioMode==='audio'){
   body.innerHTML='<p class="studio-note">Choose an audio clip on the AUDIO 1 timeline track to open its sound controls. Import music or voice recordings from Media.</p>';
  }else if(studioMode==='filters'){
@@ -266,8 +275,8 @@ $('exportBtn').onclick=async()=>{
    let accumulated=outputDuration,prev=labels[0];
    for(let i=1;i<clips.length;i++){
     const previousLength=clips[i-1].end-clips[i-1].start,currentLength=clips[i].end-clips[i].start;
-    const requested=Math.max(0.1,Math.min(1.5,Number(transitionDuration)||0.6)),dur=Math.min(requested,previousLength-0.05,currentLength-0.05);
-    if(dur<=0)throw new Error('Clip '+(i+1)+' is too short for a transition. Trim less or choose a shorter transition.');
+    const frame=transitionFrameDuration(),maxDuration=Math.min(previousLength,currentLength)-frame,requested=Math.max(frame,Number(transitionDuration)||0.6),dur=Math.min(requested,maxDuration);
+    if(maxDuration<frame||dur<frame)throw new Error('Clip '+(i+1)+' is too short for a transition at '+exportFrameRate()+' fps. Trim less or choose a shorter transition.');
     const next='[vx'+i+']',off=Math.max(0,accumulated-dur);
     filters.push(prev+labels[i]+'xfade=transition='+projectTransition+':duration='+dur.toFixed(3)+':offset='+off.toFixed(3)+next);
     prev=next;accumulated+=currentLength-dur;
@@ -282,11 +291,11 @@ $('exportBtn').onclick=async()=>{
   }
   if(audioLabels.length)filters.push(audioLabels.join('')+'amix=inputs='+audioLabels.length+':duration=longest:dropout_transition=2[aout]');
   const ratio=$('ratio').value,portrait=ratio==='9:16'||ratio==='4:5',square=ratio==='1:1';
-  const size=String(window.JESUS_EXPORT_SIZE||'1080'),fps=Math.max(1,Math.min(60,Number(window.JESUS_EXPORT_FPS)||30));
+  const size=String(window.JESUS_EXPORT_SIZE||'1080'),fps=exportFrameRate();
   const baseW=size==='4k'?3840:size==='720'?1280:1920,baseH=size==='4k'?2160:size==='720'?720:1080;
   const w=portrait?Math.round(baseH*9/16):square?baseH:baseW,h=portrait?baseH:square?baseH:baseH;
   // Apply the selected delivery resolution and frame rate to every video stream.
-  for(let i=0;i<clips.length;i++)filters[i]=filters[i].replace('scale=1280:720:force_original_aspect_ratio=decrease,pad=1280:720:(ow-iw)/2:(oh-ih)/2,setsar=1,fps=30,settb=AVTB','scale='+w+':'+h+':force_original_aspect_ratio=decrease,pad='+w+':'+h+':(ow-iw)/2:(oh-ih)/2,setsar=1,fps='+fps+',settb=AVTB');
+  for(let i=0;i<clips.length;i++)filters[i]=filters[i].replace('scale=1280:720:force_original_aspect_ratio=decrease,pad=1280:720:(ow-iw)/2:(oh-ih)/2,setsar=1,fps=30,settb=1/30,format=yuv420p','scale='+w+':'+h+':force_original_aspect_ratio=decrease,pad='+w+':'+h+':(ow-iw)/2:(oh-ih)/2,setsar=1,fps='+fps+',settb=AVTB,format=yuv420p');
   if(size==='4k')toast('4K rendering uses substantial memory. Keep clips short if your browser runs out of memory.');
   const args=[...inputs,'-filter_complex',filters.join(';'),'-map','[vout]'];
   if(audioLabels.length)args.push('-map','[aout]');else args.push('-an');
@@ -386,6 +395,6 @@ window.JESUS_EDITOR_STATE=()=>({clips,selectedClip});
   }catch(_){}
  },true);
 })();
-$('exportBtn').onclick=()=>{const btn=$('exportBtn');if(btn){btn.disabled=false;btn.dataset.busy='0';btn.textContent='Export video';}toast("Now can't export");};
+
 
 
