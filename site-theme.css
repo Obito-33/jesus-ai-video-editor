@@ -142,3 +142,47 @@ input,select,textarea{accent-color:#bd83ff}
  #modeGate .dash-hero{background:linear-gradient(145deg,#321b49,#160f24)!important}
  .page-dock{scrollbar-color:#7541a5 #170f22}
 }
+
+
+/* Workspace color enforcement: override legacy blue/monochrome rules with the same purple design system. */
+body:has(#videoApp:not([hidden])) .topbar,
+body:has(#videoApp:not([hidden])) #videoApp,
+body:has(#videoApp:not([hidden])) #videoApp .left-panel,
+body:has(#videoApp:not([hidden])) #videoApp .workspace,
+body:has(#videoApp:not([hidden])) #videoApp .media-panel,
+body:has(#videoApp:not([hidden])) #videoApp .preview-panel,
+body:has(#videoApp:not([hidden])) #videoApp .inspector,
+body:has(#videoApp:not([hidden])) #videoApp .timeline-panel,
+body:has(#videoApp:not([hidden])) #videoApp .track-labels,
+body:has(#videoApp:not([hidden])) #videoApp .track {
+ background-color:#130d20!important;color:#f8f4ff!important;border-color:#49315f!important
+}
+body:has(#videoApp:not([hidden])) #videoApp .preview-panel{background:radial-gradient(ellipse at 50% 45%,#321b4c 0%,#1a1028 56%,#120c1d 100%)!important}
+body:has(#videoApp:not([hidden])) #videoApp .tool.active,
+body:has(#videoApp:not([hidden])) #videoApp .page-tab.active,
+body:has(#videoApp:not([hidden])) #videoApp .btn.primary{
+ background:linear-gradient(115deg,#bd83ff,#7832c8 60%,#54218e)!important;border-color:#d9b5ff!important;color:#fff!important
+}
+body:has(#imageStudio:not([hidden])) .image-topbar,
+body:has(#imageStudio:not([hidden])) .image-tools,
+body:has(#imageStudio:not([hidden])) .image-canvas-panel,
+body:has(#imageStudio:not([hidden])) .image-inspector,
+body:has(#imageStudio:not([hidden])) .image-library{
+ background:linear-gradient(180deg,#1a1028,#120c1d)!important;color:#f8f4ff!important;border-color:#49315f!important
+}
+body:has(#imageStudio:not([hidden])) .image-tool.active,
+body:has(#imageStudio:not([hidden])) .image-top-actions .btn.primary{
+ background:linear-gradient(115deg,#bd83ff,#7832c8 60%,#54218e)!important;border-color:#d9b5ff!important;color:#fff!important
+}
+.sticker-library{display:flex;flex-direction:column;gap:12px}
+.sticker-library-head{display:flex;flex-direction:column;gap:4px;color:#f8f4ff}
+.sticker-library-head small{color:#b6a5cb;font-size:11px}
+.sticker-categories{display:flex;flex-wrap:wrap;gap:6px}
+.sticker-category{border:1px solid #593976;background:#241638;color:#eadcf8;padding:7px 9px;border-radius:8px;font-size:10px;cursor:pointer}
+.sticker-category.active{background:#7832c8;border-color:#d9b5ff;color:white}
+.sticker-grid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:7px}
+.sticker-choice{min-height:48px;border:1px solid #51366b;background:linear-gradient(145deg,#28183a,#1a1029);border-radius:9px;font-size:25px;cursor:pointer}
+.sticker-choice:hover{border-color:#d0a1ff;background:#38204f;transform:translateY(-1px)}
+.sticker-timing{display:flex;flex-direction:column;gap:6px;color:#e8daf7;font-size:11px}
+.sticker-timing input{max-width:130px;padding:8px;background:#1d1230;border:1px solid #69468b;color:white;border-radius:7px}
+@media(max-width:620px){.sticker-grid{grid-template-columns:repeat(5,minmax(0,1fr))}}
