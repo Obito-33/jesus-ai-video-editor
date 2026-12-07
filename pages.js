@@ -3,7 +3,11 @@
  const $=id=>document.getElementById(id);
  const tabs=[...dock.querySelectorAll('[data-page]')];
  function activate(page){
-  tabs.forEach(b=>b.classList.toggle('active',b.dataset.page===page));
+  const editor=$('videoApp');
+  if(editor)editor.dataset.workspace=page==='color'?'color':page==='fairlight'?'audio':'video';
+  const colorSwitch=$('colorWorkspaceSwitch');
+  if(colorSwitch){colorSwitch.hidden=page!=='color';colorSwitch.querySelectorAll('[data-color-mode]').forEach(b=>{const active=b.dataset.colorMode==='filters';b.classList.toggle('active',active);b.setAttribute('aria-pressed',String(active));});}
+  tabs.forEach(b=>{const active=b.dataset.page===page;b.classList.toggle('active',active);b.setAttribute('aria-pressed',String(active));});
   if(page==='photo'){$('backToModes').click();$('enterImage').click();return;}
   const map={media:'media',cut:'media',edit:'adjust',color:'filters',fusion:'text',fairlight:'audio'};
   if(page==='deliver'){
@@ -17,5 +21,11 @@
   if(page==='edit')$('inspectorContent').scrollIntoView({behavior:'smooth',block:'nearest'});
   if(page==='fusion')$('inspectorContent').insertAdjacentHTML('afterbegin','<div class="studio-note">Fusion workspace · title overlay controls. Full node compositor is a separate engine feature.</div>');
  }
+ document.addEventListener('click',event=>{
+  const control=event.target.closest('#colorWorkspaceSwitch [data-color-mode]');if(!control)return;
+  const mode=control.dataset.colorMode,tool=document.querySelector('#videoApp .tool[data-tool="'+mode+'"]');if(!tool)return;
+  document.querySelectorAll('#colorWorkspaceSwitch [data-color-mode]').forEach(b=>{const active=b===control;b.classList.toggle('active',active);b.setAttribute('aria-pressed',String(active));});
+  tool.click();
+ });
  tabs.forEach(b=>b.addEventListener('click',()=>activate(b.dataset.page)));
 })();
